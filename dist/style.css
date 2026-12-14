@@ -46,6 +46,18 @@ header .row {
   margin: auto;
   padding: 20px 5%;
 }
+@media (min-width: 851px) {
+  header .row {
+    width: min(92%, 1260px);
+    max-width: none;
+    padding-inline: 0;
+    grid-template-columns: max-content 1fr max-content;
+    column-gap: 48px;
+  }
+  #menu {
+    justify-self: center;
+  }
+}
 strong {
   font-size: 30px;
   font-weight: 900;
@@ -1121,7 +1133,7 @@ a {
 .reading #hint {
   margin-bottom: 0;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1199px) {
   #menu button span {
     display: none;
   }
