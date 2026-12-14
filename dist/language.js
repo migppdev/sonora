@@ -36,9 +36,6 @@ if (english) {
   document
     .querySelectorAll('#instrument option')
     .forEach((el, i) => (el.textContent = ['Piano', 'Guitar', 'Violin'][i]))
-  document
-    .querySelectorAll('#quality button')
-    .forEach((el, i) => (el.textContent = ['Major', 'Minor'][i]))
 }
 
 if (english) {

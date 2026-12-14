@@ -33,7 +33,7 @@ const keys = names.map((n, i) => {
   $('wave').append(bar)
 })
 let chord = false,
-  minor = false,
+  selection = 0,
   target,
   quality,
   heard,
@@ -62,8 +62,8 @@ $('close').onclick = () => dialog.close()
 $('help').onclick = () =>
   modal(
     t(
-      '<h2>How to play</h2><p>Choose an instrument and tap <b>Listen</b>. Advanced gives you one replay per round. Easy uses natural notes and major chords.</p><p>In <b>Notes</b>, tap the key you heard. In <b>Chords</b>, choose major or minor and tap the root note.</p><p>Earn 100 points for a perfect match. Lose 15 for each semitone away within the octave and 30 for a wrong chord type. Scores start at zero and never go negative.</p><p>Each game has 10 rounds. Switching modes starts a new game.</p><p><small>Samples from <a href="https://github.com/nbrosowsky/tonejs-instruments">Tone.js Instruments</a>, trimmed and normalized under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></p>',
-      '<h2>Cómo jugar</h2><p>Elige un instrumento y pulsa <b>Escuchar</b>. En avanzado puedes repetir una vez por ronda. En fácil solo hay notas naturales y acordes mayores.</p><p>En <b>Notas</b>, pulsa la tecla que has oído. En <b>Acordes</b>, selecciona mayor o menor y pulsa la nota fundamental del acorde.</p><p>Un acierto suma 100 puntos. Se restan 15 por cada semitono de distancia dentro de la octava y 30 si confundes mayor y menor. El mínimo es 0.</p><p>Juega 10 rondas por modo. Cambiar de modo inicia otra partida.</p><p><small>Muestras de <a href="https://github.com/nbrosowsky/tonejs-instruments">Tone.js Instruments</a>, recortadas y normalizadas bajo <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></p>',
+      '<h2>How to play</h2><p>Choose an instrument and tap <b>Listen</b>. Advanced uses two octaves for notes, four chord types for chords and one replay per round. Easy uses natural notes and major chords.</p><p>In <b>Notes</b>, tap the key you heard. In <b>Chords</b>, choose the chord type and tap the root note.</p><p>Earn 100 points for a perfect match. Lose 15 for each semitone away within the octave and 30 for a wrong chord type or octave. Scores start at zero and never go negative.</p><p>Each game has 10 rounds. Switching modes starts a new game.</p><p><small>Samples from <a href="https://github.com/nbrosowsky/tonejs-instruments">Tone.js Instruments</a>, trimmed and normalized under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></p>',
+      '<h2>Cómo jugar</h2><p>Elige un instrumento y pulsa <b>Escuchar</b>. En avanzado hay dos octavas para notas, cuatro tipos de acordes y una repetición por ronda. En fácil solo hay notas naturales y acordes mayores.</p><p>En <b>Notas</b>, pulsa la tecla que has oído. En <b>Acordes</b>, selecciona el tipo de acorde y pulsa la nota fundamental del acorde.</p><p>Un acierto suma 100 puntos. Se restan 15 por cada semitono de distancia dentro de la octava y 30 si fallas el tipo de acorde o la octava. El mínimo es 0.</p><p>Juega 10 rondas por modo. Cambiar de modo inicia otra partida.</p><p><small>Muestras de <a href="https://github.com/nbrosowsky/tonejs-instruments">Tone.js Instruments</a>, recortadas y normalizadas bajo <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></p>',
     ),
     t('Got it', 'Entendido'),
   )
@@ -104,7 +104,7 @@ async function play() {
     }
     await ctx.resume()
     const inst = $('instrument').value
-    const tones = (chord ? [0, quality ? 3 : 4, 7] : [0]).map((x) => target + x)
+    const tones = referenceTones()
     const sounds = await Promise.all(
       tones.map(async (t) => {
         const base = (
@@ -163,10 +163,11 @@ async function play() {
             )
           : chord
             ? t(
-                'Select major or minor and tap the root note.',
+                'Select the chord type and tap the root note.',
                 'Elige el tipo y pulsa la fundamental.',
               )
             : t('Tap the key you heard.', 'Elige la tecla que has oído.')
+    if (!answered && !chord && level === 2) $('hint').textContent = octaveHint
     timer = setTimeout(() => ($('wave').className = ''), 1830)
   } catch (e) {
     if (version === id) {
@@ -195,31 +196,72 @@ $('instrument').onchange = () => {
 $('instrument').onchange()
 const types = [...$('quality').children]
 function setType(m) {
-  minor = m
+  selection = m
   types.forEach((b, i) => {
-    b.classList.toggle('on', !!i === m)
-    b.setAttribute('aria-pressed', !!i === m)
+    b.classList.toggle('on', i === m)
+    b.setAttribute('aria-pressed', i === m)
   })
 }
-types.forEach((b, i) => (b.onclick = () => setType(!!i)))
+types.forEach((b, i) => (b.onclick = () => setType(i)))
+const chordIntervals = [
+  [0, 4, 7],
+  [0, 3, 7],
+  [0, 3, 6],
+  [0, 4, 7, 10],
+]
+const labels = t(
+  ['Major', 'Minor', 'Diminished', 'Dominant 7th'],
+  ['Mayor', 'Menor', 'Disminuido', '7ª dominante'],
+)
+const octaveHint = t(
+  'Choose an octave, then tap a key.',
+  'Elige la octava y pulsa una tecla.',
+)
+function referenceTones() {
+  return chord
+    ? chordIntervals[quality].map((offset) => target + offset)
+    : [target]
+}
+function spellKeys() {
+  keys.forEach((b, i) => {
+    b.textContent = b.classList.contains('inactive') ? '' : names[i]
+    b.ariaLabel = names[i]
+      .replace('♯', t(' sharp', ' sostenido'))
+      .replace('♭', t(' flat', ' bemol'))
+  })
+  $('notation').innerHTML = names === sharps ? '<b>♯</b> / ♭' : '♯ / <b>♭</b>'
+  $('notation').ariaLabel =
+    names === sharps
+      ? t('Use flats', 'Usar bemoles')
+      : t('Use sharps', 'Usar sostenidos')
+}
+$('notation').onclick = () => {
+  names = names === sharps ? flats : sharps
+  spellKeys()
+  if (liveMode) renderAttempts()
+}
 function prepare() {
   stop()
   heard = answered = false
   plays = 0
   $('play').disabled = false
-  names = level === 2 ? flats : sharps
+  $('notation').disabled = false
   target =
     level === 0
       ? naturals[Math.floor(Math.random() * 7)]
-      : Math.floor(Math.random() * 12)
+      : Math.floor(Math.random() * (level === 2 && !chord ? 24 : 12))
   const pool = [
     t('7 natural notes', '7 notas naturales'),
-    t('12 notes with sharps', '12 notas con sostenidos'),
-    t('12 notes with flats', '12 notas con bemoles'),
+    chord
+      ? t('Major and minor', 'Mayores y menores')
+      : t('12 notes', '12 notas'),
+    chord
+      ? t('4 chord types · 12 roots', '4 tipos de acorde · 12 fundamentales')
+      : t('24 notes · C4–B5', '24 notas · Do4–Si5'),
   ][level]
   const rule = liveMode
     ? level === 2
-      ? t('Match the octave (C4–B4)', 'Octava exacta (Do4–Si4)')
+      ? t('Match the octave', 'Octava exacta')
       : t('Any octave', 'Cualquier octava')
     : level === 2
       ? t('One replay per round', 'Una repetición por ronda')
@@ -230,8 +272,14 @@ function prepare() {
       '7 natural roots · Major chords only · Unlimited replays',
       '7 fundamentales naturales · Solo acordes mayores · Repeticiones ilimitadas',
     )
-  $('quality').hidden = !chord || level === 0
-  quality = level !== 0 && Math.random() < 0.5
+  const count = [1, 2, 4][level]
+  $('quality').hidden = liveMode || (chord ? level === 0 : level !== 2)
+  quality = chord ? Math.floor(Math.random() * count) : 0
+  types.forEach((b, i) => {
+    b.hidden = i >= (chord ? count : 2)
+    b.textContent = chord ? labels[i] : t('Octave ', 'Octava ') + (4 + i)
+    b.classList.remove('solution')
+  })
   $('round').textContent = round
   $('progress').innerHTML =
     '<i class="done"></i>'.repeat(round - 1) +
@@ -261,13 +309,11 @@ function prepare() {
     b.classList.remove('right', 'wrong')
     b.disabled = level === 0 && !naturals.includes(i)
     b.classList.toggle('inactive', b.disabled)
-    b.textContent = b.disabled ? '' : names[i]
-    b.ariaLabel = names[i]
-      .replace('♯', t(' sharp', ' sostenido'))
-      .replace('♭', t(' flat', ' bemol'))
   })
+  spellKeys()
+  if (level === 2 && !chord) $('hint').textContent = octaveHint
   types.forEach((b) => (b.disabled = false))
-  setType(false)
+  setType(0)
   if (liveMode) prepareMic()
 }
 function start(mode) {
@@ -314,29 +360,31 @@ function guess(i) {
   answered = true
   $('play').disabled = false
   $('action').textContent = t('Replay', 'Repetir')
-  const pts = score(Math.abs(i - target), chord && minor !== quality)
+  const root = target % 12
+  const expected = chord ? quality : Math.floor(target / 12)
+  const pts = score(Math.abs(i - root), selection !== expected)
+  $('notation').disabled = true
+  if (!$('quality').hidden) types[expected].classList.add('solution')
   total += pts
   if (pts === 100) exact++
   $('points').textContent = total
+  const answer =
+    names[root] +
+    (chord
+      ? ' ' + labels[quality].toLowerCase()
+      : level === 2
+        ? 4 + expected
+        : '')
   $('question').textContent =
     pts === 100
       ? t('Correct!', '¡Correcto!')
       : pts >= 70
         ? t('So close!', '¡Casi!')
-        : t('It was ', 'Era ') +
-          names[target] +
-          (chord
-            ? quality
-              ? t(' minor', ' menor')
-              : t(' major', ' mayor')
-            : '')
-  const answer =
-    names[target] +
-    (chord ? (quality ? t(' minor', ' menor') : t(' major', ' mayor')) : '')
+        : t('It was ', 'Era ') + answer
   $('hint').textContent =
     (pts >= 70 ? answer + ' · ' : '') + '+' + pts + t(' points', ' puntos')
-  keys[i].classList.add(pts === 100 ? 'right' : 'wrong')
-  if (i !== target) keys[target].classList.add('right')
+  keys[i].classList.add(i === root ? 'right' : 'wrong')
+  if (i !== root) keys[root].classList.add('right')
   ;[...keys, ...types].forEach((b) => (b.disabled = true))
   $('result').hidden = false
   $('next').textContent =

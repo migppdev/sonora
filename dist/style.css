@@ -672,3 +672,47 @@ a {
     right: 6px;
   }
 }
+.rulebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  gap: 12px;
+}
+#rules {
+  margin: 0;
+}
+#notation {
+  flex: none;
+  font-size: 18px;
+  color: #686862;
+  gap: 5px;
+}
+#notation b {
+  border: 1.5px solid;
+  border-radius: 6px;
+  background: white;
+  padding: 0 6px;
+  color: var(--ink);
+}
+.rulebar + section {
+  margin-top: 14px;
+}
+#quality {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#quality button {
+  margin: 0;
+}
+#quality button.solution {
+  background: #91e6ad;
+}
+@media (max-width: 650px) {
+  #quality button {
+    font-size: 14px;
+    padding: 8px 10px;
+    flex: 1 0 42%;
+  }
+}

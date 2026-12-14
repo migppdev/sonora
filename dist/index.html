@@ -13,7 +13,7 @@
 <div class="tabs" id="tabs"><button class="on" id="notes"><svg viewBox="0 0 24 24"><path d="M14 17V3q2 4 6 5"/><ellipse cx="10" cy="17" rx="4" ry="3" fill="currentColor"/></svg>Notas</button><button id="chords"><svg viewBox="0 0 24 24"><path d="M8 18V5l13-2v13M8 9l13-2"/><g fill="currentColor"><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></g></svg>Acordes</button></div>
 <label id="levels"><svg viewBox="0 0 24 24"><path d="M4 20v-4m7 4V10m7 10V4" stroke-width="4"/></svg><select id="difficulty" aria-label="Dificultad"><option>Fácil</option><option selected>Intermedio</option><option>Avanzado</option></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label>
 <label><svg id="icon" viewBox="0 0 24 24"></svg><select id="instrument" aria-label="Instrumento"><option value="piano">Piano</option><option value="guitar-acoustic">Guitarra</option><option value="violin">Violín</option></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label></nav>
-<div id="rules"></div>
+<div class="rulebar"><div id="rules"></div><button id="notation">♯ / ♭</button></div>
 <section>
 <div class="row stats"><span>Ronda <b id="round">1</b> <span class="gray">/ 10</span></span><div id="progress"></div><span class="score"><svg viewBox="0 0 24 24"><path fill="#ffda38" d="m12 1 3.4 7 7.6 1-5.5 5.4 1.3 7.6-6.8-3.6L5.2 22l1.3-7.6L1 9l7.6-1Z"/></svg><b id="points">0</b> pts</span></div>
 <div class="hero"><div><h1 id="question">¿Qué nota suena?</h1><p id="hint" aria-live="polite">Escucha el sonido y elige una tecla.</p>
@@ -24,7 +24,7 @@
 <div id="slots"><div></div><div></div><div></div></div>
 <button id="testMic"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></svg>Probar micro</button><small id="tip">El audio se analiza en tu dispositivo y no se guarda.</small>
 </div>
-<div id="quality" hidden><button class="on">Mayor</button><button>Menor</button></div>
+<div id="quality" hidden><button class="on">Mayor</button><button>Menor</button><button></button><button></button></div>
 <div id="keys" aria-label="Teclado"></div>
 <div id="result" hidden><button id="next">Siguiente ronda</button></div>
 </section>

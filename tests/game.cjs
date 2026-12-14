@@ -80,12 +80,37 @@ start(true)
 for(let n=0;n<50;n++){
  prepare()
  assert(naturals.includes(target))
- assert.equal(quality,false)
+ assert.equal(quality,0)
  assert($('quality').hidden)
  assert(keys[1].disabled)
 }
 choose(2)
+assert.equal(names[1],english?'C♯':'Do♯')
+$('notation').click()
 assert.equal(names[1],english?'D♭':'Re♭')
+for(let q=0;q<4;q++){
+ start(true)
+ quality=q
+ target=2
+ assert.deepEqual(Array.from(referenceTones()),[[2,6,9],[2,5,9],[2,5,8],[2,6,9,12]][q])
+ heard=true
+ types[q].click()
+ guess(2)
+ assert.equal(total,100)
+}
+start(false)
+target=13
+heard=true
+guess(1)
+assert.equal(total,70)
+start(false)
+target=23
+assert.equal(referenceTones()[0],23)
+heard=true
+types[1].click()
+guess(11)
+assert.equal(total,100)
+start(false)
 assert.equal(keys[1].disabled,false)
 assert(!$('quality').hidden)
 plays=1
@@ -94,11 +119,11 @@ plays=2
 assert(limited())
 $('perform').click()
 assert(!limited())
-target=1
+target=13
 listening=true
-attempt(73)
-assert(!answered)
 attempt(61)
+assert(!answered)
+attempt(73)
 assert.equal(total,70)
 choose(0)
 assert(dialog.open)

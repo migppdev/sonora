@@ -4,7 +4,7 @@ A bilingual ear training game for piano, acoustic guitar and violin. Switch betw
 
 ## Play
 
-- **Guess the sound** — Listen to a note or a major or minor chord. Pick the matching piano key and, for chords, the chord quality. Scores start at 100 per round. Each semitone of distance within the octave costs 15 points, and the wrong chord quality costs 30. The minimum score is zero.
+- **Guess the sound** — Listen to a note or a chord. Pick the matching piano key and, for chords, the chord quality. Scores start at 100 per round. Each semitone of distance within the octave costs 15 points, and the wrong chord quality or octave costs 30. The minimum score is zero.
 - **Play the note** — Connect a microphone, listen to the reference, then play one note at a time. A correct answer earns 100, 70 or 40 points on successive attempts. After three misses, the game awards zero and advances automatically.
 - **Test mic** — Check the detected note and octave without affecting your score. Hold each note briefly and leave a short pause before repeating it.
 
@@ -15,10 +15,10 @@ Each game lasts ten rounds. Changing difficulty starts a new game.
 | Level | Guess the sound | Play the note |
 | --- | --- | --- |
 | Easy | Seven natural notes, major chords with natural roots, unlimited replays | Seven natural notes in any octave |
-| Intermediate (default) | Twelve notes with sharps, major and minor chords, unlimited replays | Twelve notes in any octave |
-| Advanced | Twelve notes with flats, major and minor chords, one replay per round | Match the note and octave from C4 to B4 |
+| Intermediate (default) | Twelve notes, major and minor chords, unlimited replays | Twelve notes in any octave |
+| Advanced | 24 notes across two octaves or four chord types (major, minor, diminished and dominant seventh), one replay per round | Match the note and octave from C4 to B5 |
 
-The microphone game allows unlimited replays. Enharmonic pairs such as C♯ and D♭ share the same pitch. The notation changes with the level.
+The microphone game allows unlimited replays. Enharmonic pairs such as C♯ and D♭ share the same pitch. Use the ♯ / ♭ switch to choose a spelling independently of difficulty.
 
 ## Run locally
 

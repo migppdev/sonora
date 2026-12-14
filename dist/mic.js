@@ -255,6 +255,7 @@ function attempt(note) {
   tries.push(note)
   const hit = matches(note)
   answered = hit || tries.length === 3
+  $('notation').disabled = answered
   renderAttempts()
   if (!answered) {
     $('hint').textContent =
