@@ -34,9 +34,18 @@ if (english) {
   }
   document.getElementById('round').parentNode.firstChild.textContent = 'Round '
   document
-    .querySelectorAll('option')
+    .querySelectorAll('#instrument option')
     .forEach((el, i) => (el.textContent = ['Piano', 'Guitar', 'Violin'][i]))
   document
     .querySelectorAll('#quality button')
     .forEach((el, i) => (el.textContent = ['Major', 'Minor'][i]))
+}
+
+if (english) {
+  document.getElementById('difficulty').setAttribute('aria-label', 'Difficulty')
+  document
+    .querySelectorAll('#difficulty option')
+    .forEach(
+      (el, i) => (el.textContent = ['Easy', 'Intermediate', 'Advanced'][i]),
+    )
 }

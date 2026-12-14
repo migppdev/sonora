@@ -1,8 +1,16 @@
 const $ = (id) => document.getElementById(id)
-const names = t(
+const sharps = t(
   'C C♯ D D♯ E F F♯ G G♯ A A♯ B',
   'Do Do♯ Re Re♯ Mi Fa Fa♯ Sol Sol♯ La La♯ Si',
 ).split(' ')
+const flats = t(
+  'C D♭ D E♭ E F G♭ G A♭ A B♭ B',
+  'Do Re♭ Re Mi♭ Mi Fa Sol♭ Sol La♭ La Si♭ Si',
+).split(' ')
+const naturals = [0, 2, 4, 5, 7, 9, 11]
+let names = sharps,
+  level = 1,
+  plays = 0
 const keys = names.map((n, i) => {
   const b = document.createElement('button')
   b.textContent = n
@@ -54,8 +62,8 @@ $('close').onclick = () => dialog.close()
 $('help').onclick = () =>
   modal(
     t(
-      '<h2>How to play</h2><p>Choose an instrument and tap <b>Listen</b>. Replay the sound as often as you like.</p><p>In <b>Notes</b>, tap the key you heard. In <b>Chords</b>, choose major or minor and tap the root note.</p><p>Earn 100 points for a perfect match. Lose 15 for each semitone away within the octave and 30 for a wrong chord type. Scores start at zero and never go negative.</p><p>Each game has 10 rounds. Switching modes starts a new game.</p><p><small>Samples from <a href="https://github.com/nbrosowsky/tonejs-instruments">Tone.js Instruments</a>, trimmed and normalized under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></p>',
-      '<h2>Cómo jugar</h2><p>Elige un instrumento y pulsa <b>Escuchar</b>. Puedes repetir el sonido tantas veces como quieras.</p><p>En <b>Notas</b>, pulsa la tecla que has oído. En <b>Acordes</b>, selecciona mayor o menor y pulsa la nota fundamental del acorde.</p><p>Un acierto suma 100 puntos. Se restan 15 por cada semitono de distancia dentro de la octava y 30 si confundes mayor y menor. El mínimo es 0.</p><p>Juega 10 rondas por modo. Cambiar de modo inicia otra partida.</p><p><small>Muestras de <a href="https://github.com/nbrosowsky/tonejs-instruments">Tone.js Instruments</a>, recortadas y normalizadas bajo <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></p>',
+      '<h2>How to play</h2><p>Choose an instrument and tap <b>Listen</b>. Advanced gives you one replay per round. Easy uses natural notes and major chords.</p><p>In <b>Notes</b>, tap the key you heard. In <b>Chords</b>, choose major or minor and tap the root note.</p><p>Earn 100 points for a perfect match. Lose 15 for each semitone away within the octave and 30 for a wrong chord type. Scores start at zero and never go negative.</p><p>Each game has 10 rounds. Switching modes starts a new game.</p><p><small>Samples from <a href="https://github.com/nbrosowsky/tonejs-instruments">Tone.js Instruments</a>, trimmed and normalized under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></p>',
+      '<h2>Cómo jugar</h2><p>Elige un instrumento y pulsa <b>Escuchar</b>. En avanzado puedes repetir una vez por ronda. En fácil solo hay notas naturales y acordes mayores.</p><p>En <b>Notas</b>, pulsa la tecla que has oído. En <b>Acordes</b>, selecciona mayor o menor y pulsa la nota fundamental del acorde.</p><p>Un acierto suma 100 puntos. Se restan 15 por cada semitono de distancia dentro de la octava y 30 si confundes mayor y menor. El mínimo es 0.</p><p>Juega 10 rondas por modo. Cambiar de modo inicia otra partida.</p><p><small>Muestras de <a href="https://github.com/nbrosowsky/tonejs-instruments">Tone.js Instruments</a>, recortadas y normalizadas bajo <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</small></p>',
     ),
     t('Got it', 'Entendido'),
   )
@@ -76,7 +84,11 @@ function load(file) {
       })
   return cache[file]
 }
+function limited() {
+  return !liveMode && level === 2 && !answered && plays >= 2
+}
 async function play() {
+  if (limited()) return
   if (liveMode) {
     pauseInput()
     $('question').textContent = t('Play the note', 'Toca la nota')
@@ -135,15 +147,26 @@ async function play() {
       return
     }
     heard = true
+    plays++
     $('wave').className = 'live'
     $('action').textContent = t('Replay', 'Repetir')
+    if (limited()) {
+      $('play').disabled = true
+      $('action').textContent = t('No replays', 'Sin repeticiones')
+    }
     if (!answered)
-      $('hint').textContent = chord
-        ? t(
-            'Select major or minor and tap the root note.',
-            'Elige el tipo y pulsa la fundamental.',
-          )
-        : t('Tap the key you heard.', 'Elige la tecla que has oído.')
+      $('hint').textContent =
+        chord && level === 0
+          ? t(
+              'Tap the root of the major chord.',
+              'Pulsa la fundamental del acorde mayor.',
+            )
+          : chord
+            ? t(
+                'Select major or minor and tap the root note.',
+                'Elige el tipo y pulsa la fundamental.',
+              )
+            : t('Tap the key you heard.', 'Elige la tecla que has oído.')
     timer = setTimeout(() => ($('wave').className = ''), 1830)
   } catch (e) {
     if (version === id) {
@@ -182,8 +205,33 @@ types.forEach((b, i) => (b.onclick = () => setType(!!i)))
 function prepare() {
   stop()
   heard = answered = false
-  target = Math.floor(Math.random() * 12)
-  quality = Math.random() < 0.5
+  plays = 0
+  $('play').disabled = false
+  names = level === 2 ? flats : sharps
+  target =
+    level === 0
+      ? naturals[Math.floor(Math.random() * 7)]
+      : Math.floor(Math.random() * 12)
+  const pool = [
+    t('7 natural notes', '7 notas naturales'),
+    t('12 notes with sharps', '12 notas con sostenidos'),
+    t('12 notes with flats', '12 notas con bemoles'),
+  ][level]
+  const rule = liveMode
+    ? level === 2
+      ? t('Match the octave (C4–B4)', 'Octava exacta (Do4–Si4)')
+      : t('Any octave', 'Cualquier octava')
+    : level === 2
+      ? t('One replay per round', 'Una repetición por ronda')
+      : t('Unlimited replays', 'Repeticiones ilimitadas')
+  $('rules').textContent = pool + ' · ' + rule
+  if (chord && level === 0)
+    $('rules').textContent = t(
+      '7 natural roots · Major chords only · Unlimited replays',
+      '7 fundamentales naturales · Solo acordes mayores · Repeticiones ilimitadas',
+    )
+  $('quality').hidden = !chord || level === 0
+  quality = level !== 0 && Math.random() < 0.5
   $('round').textContent = round
   $('progress').innerHTML =
     '<i class="done"></i>'.repeat(round - 1) +
@@ -192,20 +240,31 @@ function prepare() {
   $('question').textContent = chord
     ? t('Which chord is it?', '¿Qué acorde suena?')
     : t('Which note is it?', '¿Qué nota suena?')
-  $('hint').textContent = chord
-    ? t(
-        'Listen, then choose the chord type and root note.',
-        'Escucha y elige el tipo y la nota fundamental.',
-      )
-    : t(
-        'Listen to the sound and choose a key.',
-        'Escucha el sonido y elige una tecla.',
-      )
+  $('hint').textContent =
+    chord && level === 0
+      ? t(
+          'Tap the root of the major chord.',
+          'Pulsa la fundamental del acorde mayor.',
+        )
+      : chord
+        ? t(
+            'Listen, then choose the chord type and root note.',
+            'Escucha y elige el tipo y la nota fundamental.',
+          )
+        : t(
+            'Listen to the sound and choose a key.',
+            'Escucha el sonido y elige una tecla.',
+          )
   $('action').textContent = t('Listen', 'Escuchar')
   $('result').hidden = true
-  keys.forEach((b) => {
+  keys.forEach((b, i) => {
     b.classList.remove('right', 'wrong')
-    b.disabled = false
+    b.disabled = level === 0 && !naturals.includes(i)
+    b.classList.toggle('inactive', b.disabled)
+    b.textContent = b.disabled ? '' : names[i]
+    b.ariaLabel = names[i]
+      .replace('♯', t(' sharp', ' sostenido'))
+      .replace('♭', t(' flat', ' bemol'))
   })
   types.forEach((b) => (b.disabled = false))
   setType(false)
@@ -253,6 +312,8 @@ function guess(i) {
     return
   }
   answered = true
+  $('play').disabled = false
+  $('action').textContent = t('Replay', 'Repetir')
   const pts = score(Math.abs(i - target), chord && minor !== quality)
   total += pts
   if (pts === 100) exact++
@@ -307,3 +368,23 @@ $('next').onclick = () => {
   }
 }
 start(false)
+
+$('difficulty').onchange = () => {
+  const selected = $('difficulty').selectedIndex
+  const apply = () => {
+    level = selected
+    $('difficulty').selectedIndex = level
+    start(chord)
+  }
+  if (round > 1 || answered || (liveMode && tries.length)) {
+    $('difficulty').selectedIndex = level
+    modal(
+      t(
+        '<h2>Change difficulty?</h2><p>This starts a new game.</p>',
+        '<h2>¿Cambiar de dificultad?</h2><p>Empezarás una partida nueva.</p>',
+      ),
+      t('New game', 'Nueva partida'),
+      apply,
+    )
+  } else apply()
+}

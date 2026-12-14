@@ -89,18 +89,26 @@ $('help').onclick = () =>
   liveMode
     ? modal(
         t(
-          '<h2>Play the note</h2><p>Connect your microphone and listen to the reference note. When you see <b>Your turn</b>, play the same note in any octave.</p><p>Play one note at a time. Pause briefly before repeating a note. Replays are free.</p><p>Earn <b>100, 70 or 40 points</b> on your first, second or third try. Three misses score zero and the game moves on automatically.</p><p>Use headphones in a quiet room. Leaving this section disconnects your microphone.</p>',
-          '<h2>Toca la nota</h2><p>Conecta el micrófono y escucha la nota del instrumento elegido. Cuando veas <b>Tu turno</b>, toca la misma nota en cualquier octava.</p><p>Toca una sola nota cada vez. Si la repites, deja un breve silencio entre intentos. Puedes volver a escuchar el ejemplo gratis.</p><p>Ganas <b>100, 70 o 40 puntos</b> según cuándo aciertes. Al tercer fallo, la ronda vale 0 y el juego avanza solo.</p><p>Usa auriculares y busca un lugar tranquilo. El micrófono se desconecta al salir de esta sección.</p>',
+          '<h2>Play the note</h2><p>Connect your microphone and listen to the reference note. When you see <b>Your turn</b>, play the same note. Advanced requires the exact octave.</p><p>Play one note at a time. Pause briefly before repeating a note. Replays are free.</p><p>Earn <b>100, 70 or 40 points</b> on your first, second or third try. Three misses score zero and the game moves on automatically.</p><p>Use headphones in a quiet room. Leaving this section disconnects your microphone.</p>',
+          '<h2>Toca la nota</h2><p>Conecta el micrófono y escucha la nota del instrumento elegido. Cuando veas <b>Tu turno</b>, toca la misma nota. En avanzado debe coincidir también la octava.</p><p>Toca una sola nota cada vez. Si la repites, deja un breve silencio entre intentos. Puedes volver a escuchar el ejemplo gratis.</p><p>Ganas <b>100, 70 o 40 puntos</b> según cuándo aciertes. Al tercer fallo, la ronda vale 0 y el juego avanza solo.</p><p>Usa auriculares y busca un lugar tranquilo. El micrófono se desconecta al salir de esta sección.</p>',
         ),
         t('Got it', 'Entendido'),
       )
     : originalHelp()
+function matches(note) {
+  return level === 2 ? note === 60 + target : note % 12 === target
+}
+function noteName(note) {
+  return (
+    names[note % 12] + (level === 2 ? String(Math.floor(note / 12) - 1) : '')
+  )
+}
 function renderAttempts() {
   $('attempts').textContent =
     t('Attempts · ', 'Intentos · ') + tries.length + t(' of 3', ' de 3')
   Array.from($('slots').children).forEach((el, i) => {
     const used = i < tries.length,
-      hit = tries[i] === target
+      hit = matches(tries[i])
     el.className = used
       ? hit
         ? 'hit'
@@ -110,7 +118,7 @@ function renderAttempts() {
         : ''
     el.innerHTML =
       '<b>' +
-      (used ? names[tries[i]] : '—') +
+      (used ? noteName(tries[i]) : '—') +
       '</b>' +
       (used
         ? hit
@@ -213,10 +221,16 @@ function listen() {
     'Play one note on your instrument.',
     'Toca una nota en tu instrumento.',
   )
-  $('tip').textContent = t(
-    'Any octave works. Pause briefly between notes.',
-    'Puedes tocar en cualquier octava. Deja una pausa entre notas.',
-  )
+  $('tip').textContent =
+    level === 2
+      ? t(
+          'Match the exact octave. Pause between notes.',
+          'Toca en la octava exacta. Haz una pausa entre notas.',
+        )
+      : t(
+          'Any octave works. Pause briefly between notes.',
+          'Puedes tocar en cualquier octava. Deja una pausa entre notas.',
+        )
   listening = true
   let prev = -Infinity
   function tick(now) {
@@ -232,20 +246,20 @@ function listen() {
     const info = measure(frame, ctx.sampleRate)
     meter.style.width = Math.min(100, info.level * 800) + '%'
     const note = tracker.feed(info, now)
-    if (note != null) attempt(note % 12)
+    if (note != null) attempt(note)
   }
   loop = requestAnimationFrame(tick)
 }
 function attempt(note) {
   if (!listening || answered) return
   tries.push(note)
-  const hit = note === target
+  const hit = matches(note)
   answered = hit || tries.length === 3
   renderAttempts()
   if (!answered) {
     $('hint').textContent =
       t('You played ', 'Has tocado ') +
-      names[note] +
+      noteName(note) +
       '. ' +
       (tries.length === 1
         ? t('2 attempts left.', 'Quedan 2 intentos.')
@@ -259,8 +273,9 @@ function attempt(note) {
   $('points').textContent = total
   $('question').textContent = hit
     ? t('Correct!', '¡Correcto!')
-    : t('It was ', 'Era ') + names[target]
-  $('hint').textContent = names[target] + ' · +' + pts + t(' points', ' puntos')
+    : t('It was ', 'Era ') + noteName(60 + target)
+  $('hint').textContent =
+    noteName(60 + target) + ' · +' + pts + t(' points', ' puntos')
   $('play').hidden = true
   $('tip').textContent = hit
     ? t('You matched the note!', '¡Nota acertada!')

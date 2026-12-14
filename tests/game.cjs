@@ -71,6 +71,47 @@ $('ear').click()
 $('confirm').click()
 assert(!liveMode)
 assert(!$('play').hidden)
+function choose(index){
+ $('difficulty').selectedIndex=index
+ $('difficulty').onchange()
+}
+choose(0)
+start(true)
+for(let n=0;n<50;n++){
+ prepare()
+ assert(naturals.includes(target))
+ assert.equal(quality,false)
+ assert($('quality').hidden)
+ assert(keys[1].disabled)
+}
+choose(2)
+assert.equal(names[1],english?'D♭':'Re♭')
+assert.equal(keys[1].disabled,false)
+assert(!$('quality').hidden)
+plays=1
+assert(!limited())
+plays=2
+assert(limited())
+$('perform').click()
+assert(!limited())
+target=1
+listening=true
+attempt(73)
+assert(!answered)
+attempt(61)
+assert.equal(total,70)
+choose(0)
+assert(dialog.open)
+$('close').click()
+assert.equal(level,2)
+assert.equal(total,70)
+choose(0)
+$('confirm').click()
+assert.equal(total,0)
+assert.equal(level,0)
+listening=true
+attempt(target+48)
+assert.equal(total,100)
 console.log('Passed',document.documentElement.lang)
 `,
   )
