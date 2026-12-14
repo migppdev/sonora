@@ -8,6 +8,7 @@ if (english) {
   language.lang = 'es'
   language.href = '?lang=es'
   const labels = {
+    read: 'Read the note',
     ear: 'Guess the sound',
     abort: 'Abort attempt',
     scales: 'Repeat the scale',
@@ -50,6 +51,7 @@ if (english) {
 }
 
 for (const [id, short] of [
+  ['read', t('Read', 'Lee')],
   ['ear', t('Sounds', 'Sonidos')],
   ['scales', t('Scales', 'Escalas')],
   ['perform', t('Play', 'Toca')],

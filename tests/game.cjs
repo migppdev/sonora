@@ -17,7 +17,7 @@ for (const lang of ['en', 'es']) {
     this.dispatchEvent(new w.Event('close'))
   }
   w.eval(
-    ['language', 'pitch', 'pickers', 'repeat', 'game', 'mic']
+    ['language', 'pitch', 'pickers', 'repeat', 'glyphs', 'reading', 'game', 'mic']
       .map((f) => fs.readFileSync('dist/' + f + '.js', 'utf8'))
       .join('\n') +
       `
@@ -248,6 +248,45 @@ $('ear').click()
 $('confirm').click()
 assert(!scaleMode&&!liveMode)
 assert(!$('tabs').hidden)
+$('read').click()
+assert(readingMode)
+assert(!$('staff').hidden)
+assert.equal($('read').getAttribute('aria-current'),'page')
+$('help').click()
+assert.equal(dialog.querySelector('h2').textContent,english?'Read the note':'Lee la nota')
+$('close').click()
+for(const [bass,pitches] of [[false,[0,2,4,5,7,9,11,0,2,4,5,7,9]],[true,[4,5,7,9,11,0,2,4,5,7,9,11,0]]]){
+ pitches.forEach((pitch,i)=>{
+ for(const shift of [-1,0,1])assert.equal(staffPitch(bass,i-2,shift),(pitch+shift+12)%12)
+ })
+}
+for(let difficulty=0;difficulty<4;difficulty++){
+ readingButtons[difficulty].click()
+ assert.equal(readingLevel,difficulty)
+ assert.equal(readingSet.filter(n=>n.bass).length,difficulty?5:0)
+ assert.equal(readingSet.filter(n=>n.alter).length,difficulty>=2?6:0)
+ assert.equal(readingSet.filter(n=>n.step<0||n.step>8).length,difficulty===3?6:0)
+ for(let n=1;n<=10;n++){
+ assert.equal(round,n)
+ assert(!heard)
+ assert($('quality').hidden)
+ assert.equal($('staff').querySelectorAll('path').length,8+Number(!!readingNote.alter)+Math.floor(Math.max(-readingNote.step,readingNote.step-8,0)/2))
+ const correct=staffPitch(readingNote.bass,readingNote.step,readingNote.alter)
+ assert.equal(correct,target)
+ assert(!keys[correct].disabled)
+ keys[correct].click()
+ assert.equal(total,n*100)
+ $('next').click()
+ }
+ assert(dialog.open)
+ assert(dialog.textContent.includes(english?'Reading':'Lectura'))
+ $('confirm').click()
+}
+keys[(target+1)%12].click()
+assert.equal(total,85)
+$('ear').click()
+$('confirm').click()
+assert(!readingMode&&$('staff').hidden)
 console.log('Passed',document.documentElement.lang)
 `,
   )

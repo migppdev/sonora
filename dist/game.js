@@ -92,7 +92,7 @@ function limited() {
   return !liveMode && level === 2 && !answered && plays >= 2
 }
 async function play() {
-  if (limited()) return
+  if (readingMode || limited()) return
   if (liveMode) {
     pauseInput()
     $('question').textContent = t('Play the note', 'Toca la nota')
@@ -374,6 +374,7 @@ function prepare() {
   $('practice').hidden = !scaleMode
   if (scaleMode) resetTake()
   if (liveMode) prepareMic()
+  if (readingMode) prepareReading()
 }
 function start(mode) {
   $('play').hidden = false
@@ -413,7 +414,7 @@ function score(d, error) {
 }
 function guess(i) {
   if (answered) return
-  if (!heard) {
+  if (!heard && !readingMode) {
     $('hint').textContent = t(
       'Tap Listen before answering.',
       'Pulsa Escuchar antes de responder.',
@@ -432,13 +433,14 @@ function guess(i) {
   total += pts
   if (pts === 100) exact++
   $('points').textContent = total
-  const answer =
-    names[root] +
-    (chord
-      ? ' ' + labels[quality].toLowerCase()
-      : level === 2
-        ? 4 + expected
-        : '')
+  const answer = readingMode
+    ? readingAnswer()
+    : names[root] +
+      (chord
+        ? ' ' + labels[quality].toLowerCase()
+        : level === 2
+          ? 4 + expected
+          : '')
   $('question').textContent =
     pts === 100
       ? t('Correct!', '¡Correcto!')
@@ -468,11 +470,13 @@ $('next').onclick = () => {
         ) +
         exact +
         t(' out of 10 in ', ' de 10 en el modo ') +
-        (scaleMode
-          ? t('Scales', 'Escalas')
-          : chord
-            ? t('Chords', 'Acordes')
-            : t('Notes', 'Notas')) +
+        (readingMode
+          ? t('Reading', 'Lectura')
+          : scaleMode
+            ? t('Scales', 'Escalas')
+            : chord
+              ? t('Chords', 'Acordes')
+              : t('Notes', 'Notas')) +
         '.</p>',
       t('Play again', 'Volver a jugar'),
       () => start(chord),
@@ -480,7 +484,7 @@ $('next').onclick = () => {
   else {
     round++
     prepare()
-    if (!scaleMode) play()
+    if (!scaleMode && !readingMode) play()
   }
 }
 start(false)
