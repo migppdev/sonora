@@ -50,18 +50,25 @@ function disconnect() {
       'Conecta el micrófono para escuchar la nota.',
     )
 }
-function changePage(toMic) {
-  if (toMic === liveMode) return
+function changePage(toMic, toScales = false) {
+  if (toMic === liveMode && toScales === scaleMode) return
   const change = () => {
     clearTimeout(advance)
     disconnect()
     liveMode = toMic
+    scaleMode = toScales
+    document.body.classList.toggle('scaling', scaleMode)
     document.body.classList.toggle('performing', toMic)
-    $('tabs').hidden = $('keys').hidden = toMic
+    $('tabs').hidden = toMic || scaleMode
+    $('keys').hidden = toMic
     $('studio').hidden = $('micStatus').hidden = !toMic
     $('ear').removeAttribute('aria-current')
     $('perform').removeAttribute('aria-current')
-    $(toMic ? 'perform' : 'ear').setAttribute('aria-current', 'page')
+    $('scales').removeAttribute('aria-current')
+    $(toMic ? 'perform' : scaleMode ? 'scales' : 'ear').setAttribute(
+      'aria-current',
+      'page',
+    )
     tries = []
     start(false)
   }
@@ -78,6 +85,7 @@ function changePage(toMic) {
 }
 $('perform').onclick = () => changePage(true)
 $('ear').onclick = () => changePage(false)
+$('scales').onclick = () => changePage(false, true)
 $('detach').onclick = disconnect
 window.addEventListener('pagehide', () => {
   if (liveMode) disconnect()
@@ -86,15 +94,23 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && liveMode) disconnect()
 })
 $('help').onclick = () =>
-  liveMode
+  scaleMode
     ? modal(
         t(
-          '<h2>Play the note</h2><p>Connect your microphone and listen to the reference note. When you see <b>Your turn</b>, play the same note. Advanced requires the exact octave.</p><p>Play one note at a time. Pause briefly before repeating a note. Replays are free.</p><p>Earn <b>100, 70 or 40 points</b> on your first, second or third try. Three misses score zero and the game moves on automatically.</p><p>Use headphones in a quiet room. Leaving this section disconnects your microphone.</p>',
-          '<h2>Toca la nota</h2><p>Conecta el micrófono y escucha la nota del instrumento elegido. Cuando veas <b>Tu turno</b>, toca la misma nota. En avanzado debe coincidir también la octava.</p><p>Toca una sola nota cada vez. Si la repites, deja un breve silencio entre intentos. Puedes volver a escuchar el ejemplo gratis.</p><p>Ganas <b>100, 70 o 40 puntos</b> según cuándo aciertes. Al tercer fallo, la ronda vale 0 y el juego avanza solo.</p><p>Usa auriculares y busca un lugar tranquilo. El micrófono se desconecta al salir de esta sección.</p>',
+          '<h2>Guess the scale</h2><p>Listen to eight notes going up. Pick the scale type, then tap the first note (the tonic) on the keyboard.</p><p>Each of the ten rounds is worth 100 points. A wrong type costs 30 points and each semitone away from the tonic costs 15, down to zero.</p><p>Easy uses seven natural tonics and two scale types. Intermediate includes all twelve tonics and four types. Advanced has six types and one replay per round.</p>',
+          '<h2>Adivina la escala</h2><p>Escucha ocho notas ascendentes. Elige el tipo de escala y pulsa en el teclado la primera nota que oíste, la tónica.</p><p>Cada una de las diez rondas vale 100 puntos. Se restan 30 si fallas el tipo y 15 por cada semitono de distancia a la tónica, con un mínimo de cero.</p><p>En fácil hay siete tónicas naturales y dos tipos de escala. En intermedio hay doce tónicas y cuatro tipos. En avanzado hay seis tipos y una repetición por ronda.</p>',
         ),
         t('Got it', 'Entendido'),
       )
-    : originalHelp()
+    : liveMode
+      ? modal(
+          t(
+            '<h2>Play the note</h2><p>Connect your microphone and listen to the reference note. When you see <b>Your turn</b>, play the same note. Advanced requires the exact octave.</p><p>Play one note at a time. Pause briefly before repeating a note. Replays are free.</p><p>Earn <b>100, 70 or 40 points</b> on your first, second or third try. Three misses score zero and the game moves on automatically.</p><p>Use headphones in a quiet room. Leaving this section disconnects your microphone.</p>',
+            '<h2>Toca la nota</h2><p>Conecta el micrófono y escucha la nota del instrumento elegido. Cuando veas <b>Tu turno</b>, toca la misma nota. En avanzado debe coincidir también la octava.</p><p>Toca una sola nota cada vez. Si la repites, deja un breve silencio entre intentos. Puedes volver a escuchar el ejemplo gratis.</p><p>Ganas <b>100, 70 o 40 puntos</b> según cuándo aciertes. Al tercer fallo, la ronda vale 0 y el juego avanza solo.</p><p>Usa auriculares y busca un lugar tranquilo. El micrófono se desconecta al salir de esta sección.</p>',
+          ),
+          t('Got it', 'Entendido'),
+        )
+      : originalHelp()
 function matches(note) {
   return level === 2 ? note === 60 + target : note % 12 === target
 }

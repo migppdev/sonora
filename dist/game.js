@@ -46,6 +46,7 @@ let chord = false,
   voice,
   version = 0,
   timer
+let scaleMode = false
 let liveMode = false
 const cache = {}
 const dialog = document.querySelector('dialog')
@@ -123,17 +124,7 @@ async function play() {
     voice = ctx.createGain()
     voice.connect(master)
     const now = ctx.currentTime + 0.015
-    voice.gain.setValueAtTime(1 / tones.length, now)
-    voice.gain.setValueAtTime(1 / tones.length, now + 1.32)
-    voice.gain.linearRampToValueAtTime(0, now + 1.82)
-    sounds.forEach(([buffer, rate]) => {
-      const src = ctx.createBufferSource()
-      src.buffer = buffer
-      src.playbackRate.value = rate
-      src.connect(voice)
-      src.start(now)
-      src.stop(now + 1.84)
-    })
+    const duration = scheduleSounds(sounds, now)
     if (liveMode) {
       $('wave').className = 'live'
       $('hint').textContent = t(
@@ -168,7 +159,8 @@ async function play() {
               )
             : t('Tap the key you heard.', 'Elige la tecla que has oído.')
     if (!answered && !chord && level === 2) $('hint').textContent = octaveHint
-    timer = setTimeout(() => ($('wave').className = ''), 1830)
+    if (scaleMode && !answered) $('hint').textContent = scaleHint
+    timer = setTimeout(() => ($('wave').className = ''), duration * 1000)
   } catch (e) {
     if (version === id) {
       if (liveMode) $('action').textContent = t('Retry', 'Reintentar')
@@ -212,7 +204,41 @@ const octaveHint = t(
   'Choose an octave, then tap a key.',
   'Elige la octava y pulsa una tecla.',
 )
+const scales = [
+  [t('Major', 'Mayor'), [0, 2, 4, 5, 7, 9, 11, 12]],
+  [t('Natural minor', 'Menor natural'), [0, 2, 3, 5, 7, 8, 10, 12]],
+  [t('Harmonic minor', 'Menor armónica'), [0, 2, 3, 5, 7, 8, 11, 12]],
+  [t('Dorian', 'Dórica'), [0, 2, 3, 5, 7, 9, 10, 12]],
+  [t('Lydian', 'Lidia'), [0, 2, 4, 6, 7, 9, 11, 12]],
+  [t('Mixolydian', 'Mixolidia'), [0, 2, 4, 5, 7, 9, 10, 12]],
+]
+const scaleHint = t(
+  'Choose a scale type, then tap the first note.',
+  'Elige el tipo de escala y pulsa la primera nota.',
+)
+function scheduleSounds(sounds, now) {
+  const step = scaleMode ? 0.36 : 0
+  const length = scaleMode ? 0.72 : 1.82
+  sounds.forEach(([buffer, rate], i) => {
+    const src = ctx.createBufferSource()
+    src.buffer = buffer
+    src.playbackRate.value = rate
+    const gain = ctx.createGain()
+    const at = now + i * step
+    const duration = scaleMode && i < sounds.length - 1 ? step + 0.035 : length
+    const volume = scaleMode ? 1 : 1 / sounds.length
+    gain.gain.setValueAtTime(volume, at)
+    gain.gain.setValueAtTime(volume, at + duration - (scaleMode ? 0.09 : 0.5))
+    gain.gain.linearRampToValueAtTime(0, at + duration)
+    src.connect(gain)
+    gain.connect(voice)
+    src.start(at)
+    src.stop(at + duration + 0.02)
+  })
+  return (sounds.length - 1) * step + length + 0.015
+}
 function referenceTones() {
+  if (scaleMode) return scales[quality][1].map((offset) => target + offset)
   return chord
     ? chordIntervals[quality].map((offset) => target + offset)
     : [target]
@@ -244,7 +270,9 @@ function prepare() {
   target =
     level === 0
       ? naturals[Math.floor(Math.random() * 7)]
-      : Math.floor(Math.random() * (level === 2 && !chord ? 24 : 12))
+      : Math.floor(
+          Math.random() * (level === 2 && !chord && !scaleMode ? 24 : 12),
+        )
   const pool = [
     t('7 natural notes', '7 notas naturales'),
     chord
@@ -267,12 +295,24 @@ function prepare() {
       '7 natural roots · Major chords only · Unlimited replays',
       '7 fundamentales naturales · Solo acordes mayores · Repeticiones ilimitadas',
     )
-  const count = [1, 2, 4][level]
-  $('quality').hidden = liveMode || (chord ? level === 0 : level !== 2)
-  quality = chord ? Math.floor(Math.random() * count) : 0
+  const count = scaleMode ? [2, 4, 6][level] : [1, 2, 4][level]
+  if (scaleMode)
+    $('rules').textContent =
+      count +
+      t(' scale types · ', ' tipos de escala · ') +
+      (level === 0 ? 7 : 12) +
+      t(' tonics · ', ' tónicas · ') +
+      rule
+  $('quality').hidden =
+    liveMode || (!scaleMode && (chord ? level === 0 : level !== 2))
+  quality = chord || scaleMode ? Math.floor(Math.random() * count) : 0
   types.forEach((b, i) => {
-    b.hidden = i >= (chord ? count : 2)
-    b.textContent = chord ? labels[i] : t('Octave ', 'Octava ') + (4 + i)
+    b.hidden = i >= (chord || scaleMode ? count : 2)
+    b.textContent = scaleMode
+      ? scales[i][0]
+      : chord
+        ? labels[i]
+        : t('Octave ', 'Octava ') + (4 + i)
     b.classList.remove('solution')
   })
   $('round').textContent = round
@@ -309,6 +349,10 @@ function prepare() {
   if (level === 2 && !chord) $('hint').textContent = octaveHint
   types.forEach((b) => (b.disabled = false))
   setType(0)
+  if (scaleMode) {
+    $('question').textContent = t('Which scale is it?', '¿Qué escala suena?')
+    $('hint').textContent = scaleHint
+  }
   if (liveMode) prepareMic()
 }
 function start(mode) {
@@ -356,7 +400,7 @@ function guess(i) {
   $('play').disabled = false
   $('action').textContent = t('Replay', 'Repetir')
   const root = target % 12
-  const expected = chord ? quality : Math.floor(target / 12)
+  const expected = chord || scaleMode ? quality : Math.floor(target / 12)
   const pts = score(Math.abs(i - root), selection !== expected)
   $('notation').disabled = true
   if (!$('quality').hidden) types[expected].classList.add('solution')
@@ -365,11 +409,13 @@ function guess(i) {
   $('points').textContent = total
   const answer =
     names[root] +
-    (chord
-      ? ' ' + labels[quality].toLowerCase()
-      : level === 2
-        ? 4 + expected
-        : '')
+    (scaleMode
+      ? ' ' + scales[quality][0].toLowerCase()
+      : chord
+        ? ' ' + labels[quality].toLowerCase()
+        : level === 2
+          ? 4 + expected
+          : '')
   $('question').textContent =
     pts === 100
       ? t('Correct!', '¡Correcto!')
@@ -399,7 +445,11 @@ $('next').onclick = () => {
         ) +
         exact +
         t(' out of 10 in ', ' de 10 en el modo ') +
-        (chord ? t('Chords', 'Acordes') : t('Notes', 'Notas')) +
+        (scaleMode
+          ? t('Scales', 'Escalas')
+          : chord
+            ? t('Chords', 'Acordes')
+            : t('Notes', 'Notas')) +
         '.</p>',
       t('Play again', 'Volver a jugar'),
       () => start(chord),

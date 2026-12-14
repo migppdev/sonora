@@ -9,6 +9,7 @@ if (english) {
   language.href = '?lang=es'
   const labels = {
     ear: 'Guess the sound',
+    scales: 'Guess the scale',
     perform: 'Play the note',
     help: 'How to play',
     notes: 'Notes',
@@ -48,15 +49,17 @@ if (english) {
 }
 
 for (const [id, short] of [
-  ['ear', t('Guess', 'Adivina')],
+  ['ear', t('Sounds', 'Sonidos')],
+  ['scales', t('Scales', 'Escalas')],
   ['perform', t('Play', 'Toca')],
 ]) {
   const button = document.getElementById(id)
   const full = button.textContent.trim()
   button.setAttribute('aria-label', full)
-  button.lastChild.textContent = short
+  button.lastChild.textContent = ''
+  button.dataset.short = short
   const rest = document.createElement('span')
-  rest.textContent = full.slice(short.length)
+  rest.textContent = full
   button.append(rest)
 }
 const helpButton = document.getElementById('help')

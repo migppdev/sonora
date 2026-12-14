@@ -1,10 +1,11 @@
 # Sonora
 
-A bilingual ear training game for piano, acoustic guitar and violin. Switch between Spanish solfège and English letter names using the language link in the header.
+Sonora is a bilingual ear training game for notes, chords and scales. Practice with piano, acoustic guitar or violin sounds and match pitches on your own instrument using a microphone. Switch between Spanish solfège and English letter names using the language link in the header.
 
 ## Play
 
 - **Guess the sound** — Listen to a note or a chord. Pick the matching piano key and, for chords, the chord quality. Scores start at 100 per round. Each semitone of distance within the octave costs 15 points, and the wrong chord quality or octave costs 30. The minimum score is zero.
+- **Guess the scale** — Listen to an ascending scale, choose its type and tap its tonic. Each semitone away from the tonic costs 15 points. Choosing the wrong scale type costs another 30 points.
 - **Play the note** — Connect a microphone, listen to the reference, then play one note at a time. A correct answer earns 100, 70 or 40 points on successive attempts. After three misses, the game awards zero and advances automatically.
 - **Test mic** — Check the detected note and octave without affecting your score. Hold each note briefly and leave a short pause before repeating it.
 
@@ -17,6 +18,8 @@ Each game lasts ten rounds. Changing difficulty starts a new game.
 | Easy | Seven natural notes, major chords with natural roots, unlimited replays | Seven natural notes in any octave |
 | Intermediate (default) | Twelve notes, major and minor chords, unlimited replays | Twelve notes in any octave |
 | Advanced | 24 notes across two octaves or four chord types (major, minor, diminished and dominant seventh), one replay per round | Match the note and octave from C4 to B5 |
+
+Scale practice starts with major and natural minor scales on seven natural tonics. Intermediate adds harmonic minor and Dorian on all twelve tonics. Advanced adds Lydian and Mixolydian and limits you to one replay per round.
 
 The microphone game allows unlimited replays. Enharmonic pairs such as C♯ and D♭ share the same pitch. Use the ♯ / ♭ switch to choose a spelling independently of difficulty.
 
