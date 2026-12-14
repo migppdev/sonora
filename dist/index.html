@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonora · Entrena tu oído</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="row"><strong><svg viewBox="0 0 40 40"><path d="M4 17v7m8-14v20m8-26v32m8-23v14m8-10v6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>Sonora</strong>
+<nav id="menu" aria-label="Secciones">
+<button id="ear" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 16v-5a9 9 0 0 1 18 0v5"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>Adivina el sonido</button>
+<button id="perform"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg>Toca la nota</button>
+</nav><button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14m0 3v.1"/></svg>Cómo jugar</button></div></header>
+<main>
+<nav class="row">
+<div id="micStatus" hidden><span id="led"></span><span id="connection">Sin conectar</span><button id="detach" hidden>Desconectar</button></div>
+<div class="tabs" id="tabs"><button class="on" id="notes"><svg viewBox="0 0 24 24"><path d="M14 17V3q2 4 6 5"/><ellipse cx="10" cy="17" rx="4" ry="3" fill="currentColor"/></svg>Notas</button><button id="chords"><svg viewBox="0 0 24 24"><path d="M8 18V5l13-2v13M8 9l13-2"/><g fill="currentColor"><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></g></svg>Acordes</button></div>
+<label><svg id="icon" viewBox="0 0 24 24"></svg><select id="instrument" aria-label="Instrumento"><option value="piano">Piano</option><option value="guitar-acoustic">Guitarra</option><option value="violin">Violín</option></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label></nav>
+<section>
+<div class="row stats"><span>Ronda <b id="round">1</b> <span class="gray">/ 10</span></span><div id="progress"></div><span class="score"><svg viewBox="0 0 24 24"><path fill="#ffda38" d="m12 1 3.4 7 7.6 1-5.5 5.4 1.3 7.6-6.8-3.6L5.2 22l1.3-7.6L1 9l7.6-1Z"/></svg><b id="points">0</b> pts</span></div>
+<div class="hero"><div><h1 id="question">¿Qué nota suena?</h1><p id="hint" aria-live="polite">Escucha el sonido y elige una tecla.</p>
+<div class="player"><button id="play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 3q0-2 2-1l15 9q1 1 0 2L7 22q-2 1-2-1Z"/></svg><span id="action">Escuchar</span></button><div id="wave"></div></div></div>
+<img src="amigo.svg" alt=""></div>
+<div id="studio" hidden>
+<div class="row"><b id="attempts">Intentos · 0 de 3</b><div id="meter" aria-hidden="true"><div></div></div></div>
+<div id="slots"><div></div><div></div><div></div></div>
+<button id="testMic"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></svg>Probar micro</button><small id="tip">El audio se analiza en tu dispositivo y no se guarda.</small>
+</div>
+<div id="quality" hidden><button class="on">Mayor</button><button>Menor</button></div>
+<div id="keys" aria-label="Teclado"></div>
+<div id="result" hidden><button id="next">Siguiente ronda</button></div>
+</section>
+<div class="row bottom"><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reiniciar</button><label><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><input type="range" min="0" max="100" value="70" id="volume" aria-label="Volumen"></label></div>
+</main>
+<dialog><button id="close" aria-label="Cerrar">×</button><div id="content"></div><button id="confirm">Entendido</button></dialog>
+<script src="pitch.js"></script><script src="game.js"></script><script src="mic.js"></script></html>
