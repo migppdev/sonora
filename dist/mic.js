@@ -72,7 +72,7 @@ function changePage(toMic, toScales = false) {
     tries = []
     start(false)
   }
-  if (round > 1 || answered || tries.length)
+  if (round > 1 || answered || tries.length || (scaleMode && plays))
     modal(
       t(
         '<h2>Switch games?</h2><p>This will end your current game.</p>',
@@ -97,8 +97,8 @@ $('help').onclick = () =>
   scaleMode
     ? modal(
         t(
-          '<h2>Guess the scale</h2><p>Listen to eight notes going up. Pick the scale type, then tap the first note (the tonic) on the keyboard.</p><p>Each of the ten rounds is worth 100 points. A wrong type costs 30 points and each semitone away from the tonic costs 15, down to zero.</p><p>Easy uses seven natural tonics and two scale types. Intermediate includes all twelve tonics and four types. Advanced has six types and one replay per round.</p>',
-          '<h2>Adivina la escala</h2><p>Escucha ocho notas ascendentes. Elige el tipo de escala y pulsa en el teclado la primera nota que oíste, la tónica.</p><p>Cada una de las diez rondas vale 100 puntos. Se restan 30 si fallas el tipo y 15 por cada semitono de distancia a la tónica, con un mínimo de cero.</p><p>En fácil hay siete tónicas naturales y dos tipos de escala. En intermedio hay doce tónicas y cuatro tipos. En avanzado hay seis tipos y una repetición por ronda.</p>',
+          '<h2>Repeat the scale</h2><p>Listen up to three times per round. Play all eight notes in order on the piano. Go back to the left when you reach the end of the keyboard. The octave changes automatically.</p><p>Each full sequence or aborted attempt uses one of five tries. You can listen again between attempts. Timing does not affect your score.</p><p>Earn 100, 80, 60, 40 or 20 points for a correct sequence. After five misses you get zero and see the answer.</p>',
+          '<h2>Repite la escala</h2><p>Escucha hasta tres veces por ronda. Toca las ocho notas en orden en el piano. Al llegar al extremo derecho, continúa por la izquierda. La octava cambia automáticamente.</p><p>Tienes cinco intentos. Completar la secuencia o abortarla consume uno. Puedes volver a escuchar entre intentos. El ritmo no afecta a la puntuación.</p><p>Ganas 100, 80, 60, 40 o 20 puntos según cuándo aciertes. Tras cinco fallos verás la solución y sumarás cero puntos.</p>',
         ),
         t('Got it', 'Entendido'),
       )

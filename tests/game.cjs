@@ -17,7 +17,7 @@ for (const lang of ['en', 'es']) {
     this.dispatchEvent(new w.Event('close'))
   }
   w.eval(
-    ['language', 'pitch', 'pickers', 'game', 'mic']
+    ['language', 'pitch', 'pickers', 'repeat', 'game', 'mic']
       .map((f) => fs.readFileSync('dist/' + f + '.js', 'utf8'))
       .join('\n') +
       `
@@ -175,13 +175,28 @@ $('confirm').click()
 assert(scaleMode&&!liveMode)
 assert.equal($('scales').getAttribute('aria-current'),'page')
 $('help').click()
-assert.equal(dialog.querySelector('h2').textContent,english?'Guess the scale':'Adivina la escala')
+assert.equal(dialog.querySelector('h2').textContent,english?'Repeat the scale':'Repite la escala')
 $('close').click()
+const times=[]
+ctx={currentTime:0,createGain:()=>({gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}}),
+ createBufferSource:()=>({playbackRate:{},connect(){},start(at){times.push(at)},stop(){}})}
+pianoBank=Array.from({length:24},()=>[{},1])
+scheduleSounds(referenceTones().map(()=>[{},1]),0)
+assert.equal(times.length,8)
+assert(times.every((v,i)=>!i||v>times[i-1]))
+function listenOnce(){
+ assert(!limited())
+ beginListening()
+ assert(keys.every(k=>k.disabled))
+ plays++
+ finishListening()
+}
+function solve(){for(const n of referenceTones())keys[n%12].click()}
 for(let difficulty=0;difficulty<3;difficulty++){
  start(false)
  choose(difficulty)
  const count=[2,4,6][difficulty]
- assert.equal(types.filter(b=>!b.hidden).length,count)
+ assert($('quality').hidden)
  for(let n=0;n<10;n++){
    assert(target>=0&&target<12)
    if(!level)assert(naturals.includes(target))
@@ -192,31 +207,43 @@ for(let difficulty=0;difficulty<3;difficulty++){
    assert.equal(tones[0],target)
    assert.equal(tones[7],target+12)
    assert(tones.every((v,i)=>!i||v>tones[i-1]))
-   heard=true
-   types[quality].click()
-   keys[target].click()
+   assert.equal(plays,0)
+   assert.equal(used,0)
+   listenOnce()
+   solve()
    assert.equal(total,(n+1)*100)
-   if(n<9){round++;prepare()}
+   if(n!==9)$('next').click()
  }
  $('next').click()
  assert(dialog.textContent.includes(english?'Scales':'Escalas'))
  $('confirm').click()
 }
-const times=[]
-ctx={createGain:()=>({gain:{setValueAtTime(){},linearRampToValueAtTime(){}},connect(){}}),
- createBufferSource:()=>({playbackRate:{},connect(){},start(at){times.push(at)},stop(){}})}
-scheduleSounds(referenceTones().map(()=>[{},1]),0)
-assert.equal(times.length,8)
-assert(times.every((v,i)=>!i||v>times[i-1]))
-heard=true
-setType((quality+1)%6)
-guess(target)
-assert.equal(total,70)
-start(false)
-heard=true
-setType(quality)
-guess((target+1)%12)
-assert.equal(total,85)
+for(let misses=0;misses<=5;misses++){
+ start(false)
+ keys[1].click()
+ assert.equal(take.length,0)
+ listenOnce()
+ listenOnce()
+ listenOnce()
+ assert(limited())
+ assert($('play').disabled)
+ $('instrument').onchange()
+ for(let n=0;n<misses;n++){
+   keys[0].click()
+   assert(!$('abort').disabled)
+   if(n%2===0)$('abort').click()
+   else for(let j=1;j<8;j++)keys[0].click()
+   assert.equal(take.length,0)
+   assert.equal(used,n+1)
+   assert($('abort').disabled)
+   assert.equal(plays,3)
+ }
+ solve()
+ assert(answered)
+ assert.equal(total,100-20*misses)
+ assert.equal(used,Math.min(misses+1,5))
+ assert.equal($('sequence').querySelectorAll('.solution').length,8)
+}
 $('ear').click()
 $('confirm').click()
 assert(!scaleMode&&!liveMode)

@@ -20,7 +20,7 @@ const keys = names.map((n, i) => {
       (([1, 3, 6, 8, 10].indexOf(i) + (i < 5 ? 1 : 2)) * 100) / 7 + '%'
     b.ariaLabel = n.replace('♯', t(' sharp', ' sostenido'))
   }
-  b.onclick = () => guess(i)
+  b.onclick = () => (scaleMode ? enterNote(i) : guess(i))
   $('keys').append(b)
   return b
 })
@@ -70,6 +70,7 @@ $('help').onclick = () =>
   )
 function stop() {
   version++
+  silencePiano()
   voice?.disconnect()
   clearTimeout(timer)
   $('wave').className = ''
@@ -86,6 +87,8 @@ function load(file) {
   return cache[file]
 }
 function limited() {
+  if (scaleMode)
+    return answered || plays >= 3 || playingScale || take.length > 0
   return !liveMode && level === 2 && !answered && plays >= 2
 }
 async function play() {
@@ -97,6 +100,7 @@ async function play() {
   }
   stop()
   const id = version
+  if (scaleMode) beginListening()
   try {
     ctx ??= new AudioContext()
     if (!master) {
@@ -106,25 +110,30 @@ async function play() {
     await ctx.resume()
     const inst = $('instrument').value
     const tones = referenceTones()
-    const sounds = await Promise.all(
-      tones.map(async (t) => {
-        const base = (
-          inst === 'guitar-acoustic' ? [0, 4, 7, 12] : [0, 4, 7, 12, 16, 19]
-        ).reduce((a, b) => (Math.abs(a - t) < Math.abs(b - t) ? a : b))
-        const file =
-          inst +
-          { 0: 'C', 4: 'E', 7: 'G' }[base % 12] +
-          (base < 12 ? 4 : 5) +
-          '.mp3'
-        return [await load(file), 2 ** ((t - base) / 12)]
-      }),
-    )
+    const [sounds, keyboard] = await Promise.all([
+      Promise.all(tones.map((note) => sample(inst, note))),
+      scaleMode
+        ? Promise.all(
+            Array.from({ length: 24 }, (_, note) => sample('piano', note)),
+          )
+        : null,
+    ])
     if (version !== id) return
     master.gain.value = $('volume').value / 100
     voice = ctx.createGain()
     voice.connect(master)
     const now = ctx.currentTime + 0.015
     const duration = scheduleSounds(sounds, now)
+    if (scaleMode) {
+      pianoBank = keyboard
+      plays++
+      renderTake()
+      $('wave').className = 'live'
+      timer = setTimeout(() => {
+        if (id === version) finishListening()
+      }, duration * 1000)
+      return
+    }
     if (liveMode) {
       $('wave').className = 'live'
       $('hint').textContent = t(
@@ -159,10 +168,14 @@ async function play() {
               )
             : t('Tap the key you heard.', 'Elige la tecla que has oído.')
     if (!answered && !chord && level === 2) $('hint').textContent = octaveHint
-    if (scaleMode && !answered) $('hint').textContent = scaleHint
+
     timer = setTimeout(() => ($('wave').className = ''), duration * 1000)
   } catch (e) {
     if (version === id) {
+      if (scaleMode) {
+        playingScale = false
+        renderTake()
+      }
       if (liveMode) $('action').textContent = t('Retry', 'Reintentar')
       $('hint').textContent = t(
         'Playback failed. Please try again.',
@@ -178,7 +191,7 @@ $('play').onclick = play
 $('instrument').onchange = () => {
   if (liveMode) {
     if (stream && !answered) play()
-  } else if (heard) play()
+  } else if (heard && !scaleMode) play()
 }
 $('instrument').onchange()
 const types = [...$('quality').children]
@@ -212,10 +225,19 @@ const scales = [
   [t('Lydian', 'Lidia'), [0, 2, 4, 6, 7, 9, 11, 12]],
   [t('Mixolydian', 'Mixolidia'), [0, 2, 4, 5, 7, 9, 10, 12]],
 ]
-const scaleHint = t(
-  'Choose a scale type, then tap the first note.',
-  'Elige el tipo de escala y pulsa la primera nota.',
-)
+async function sample(instrument, note) {
+  const bases =
+    instrument === 'guitar-acoustic' ? [0, 4, 7, 12] : [0, 4, 7, 12, 16, 19]
+  const base = bases.reduce((a, b) =>
+    Math.abs(a - note) < Math.abs(b - note) ? a : b,
+  )
+  const file =
+    instrument +
+    { 0: 'C', 4: 'E', 7: 'G' }[base % 12] +
+    (base < 12 ? 4 : 5) +
+    '.mp3'
+  return [await load(file), 2 ** ((note - base) / 12)]
+}
 function scheduleSounds(sounds, now) {
   const step = scaleMode ? 0.36 : 0
   const length = scaleMode ? 0.72 : 1.82
@@ -260,6 +282,7 @@ $('notation').onclick = () => {
   names = names === sharps ? flats : sharps
   spellKeys()
   if (liveMode) renderAttempts()
+  if (scaleMode) renderTake()
 }
 function prepare() {
   stop()
@@ -301,10 +324,9 @@ function prepare() {
       count +
       t(' scale types · ', ' tipos de escala · ') +
       (level === 0 ? 7 : 12) +
-      t(' tonics · ', ' tónicas · ') +
-      rule
+      t(' tonics · 8 notes', ' tónicas · 8 notas')
   $('quality').hidden =
-    liveMode || (!scaleMode && (chord ? level === 0 : level !== 2))
+    liveMode || scaleMode || (chord ? level === 0 : level !== 2)
   quality = chord || scaleMode ? Math.floor(Math.random() * count) : 0
   types.forEach((b, i) => {
     b.hidden = i >= (chord || scaleMode ? count : 2)
@@ -342,17 +364,15 @@ function prepare() {
   $('result').hidden = true
   keys.forEach((b, i) => {
     b.classList.remove('right', 'wrong')
-    b.disabled = level === 0 && !naturals.includes(i)
+    b.disabled = !scaleMode && level === 0 && !naturals.includes(i)
     b.classList.toggle('inactive', b.disabled)
   })
   spellKeys()
   if (level === 2 && !chord) $('hint').textContent = octaveHint
   types.forEach((b) => (b.disabled = false))
   setType(0)
-  if (scaleMode) {
-    $('question').textContent = t('Which scale is it?', '¿Qué escala suena?')
-    $('hint').textContent = scaleHint
-  }
+  $('practice').hidden = !scaleMode
+  if (scaleMode) resetTake()
   if (liveMode) prepareMic()
 }
 function start(mode) {
@@ -369,7 +389,12 @@ function start(mode) {
   prepare()
 }
 function restart(mode) {
-  if (answered || round > 1 || (liveMode && tries.length))
+  if (
+    answered ||
+    round > 1 ||
+    (liveMode && tries.length) ||
+    (scaleMode && plays)
+  )
     modal(
       t(
         '<h2>Start over?</h2><p>You will lose your current score.</p>',
@@ -400,7 +425,7 @@ function guess(i) {
   $('play').disabled = false
   $('action').textContent = t('Replay', 'Repetir')
   const root = target % 12
-  const expected = chord || scaleMode ? quality : Math.floor(target / 12)
+  const expected = chord ? quality : Math.floor(target / 12)
   const pts = score(Math.abs(i - root), selection !== expected)
   $('notation').disabled = true
   if (!$('quality').hidden) types[expected].classList.add('solution')
@@ -409,13 +434,11 @@ function guess(i) {
   $('points').textContent = total
   const answer =
     names[root] +
-    (scaleMode
-      ? ' ' + scales[quality][0].toLowerCase()
-      : chord
-        ? ' ' + labels[quality].toLowerCase()
-        : level === 2
-          ? 4 + expected
-          : '')
+    (chord
+      ? ' ' + labels[quality].toLowerCase()
+      : level === 2
+        ? 4 + expected
+        : '')
   $('question').textContent =
     pts === 100
       ? t('Correct!', '¡Correcto!')
@@ -457,7 +480,7 @@ $('next').onclick = () => {
   else {
     round++
     prepare()
-    play()
+    if (!scaleMode) play()
   }
 }
 start(false)
@@ -470,7 +493,12 @@ $('difficulty').onchange = () => {
     refreshDifficulty()
     start(chord)
   }
-  if (round > 1 || answered || (liveMode && tries.length)) {
+  if (
+    round > 1 ||
+    answered ||
+    (liveMode && tries.length) ||
+    (scaleMode && plays)
+  ) {
     $('difficulty').selectedIndex = level
     refreshDifficulty()
     modal(

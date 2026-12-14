@@ -9,7 +9,8 @@ if (english) {
   language.href = '?lang=es'
   const labels = {
     ear: 'Guess the sound',
-    scales: 'Guess the scale',
+    abort: 'Abort attempt',
+    scales: 'Repeat the scale',
     perform: 'Play the note',
     help: 'How to play',
     notes: 'Notes',
