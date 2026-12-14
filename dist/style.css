@@ -234,6 +234,7 @@ p {
   }
 }
 #keys {
+  isolation: isolate;
   height: clamp(160px, 22vh, 204px);
   display: flex;
   position: relative;
@@ -245,6 +246,7 @@ p {
   box-shadow: 0 3px;
 }
 #keys button {
+  filter: none;
   background: #fff;
   border-radius: 0 0 9px 9px;
   flex: 1;
@@ -255,6 +257,7 @@ p {
   font-weight: 800;
 }
 #keys .black {
+  z-index: 1;
   position: absolute;
   top: 0;
   width: 8.6%;
