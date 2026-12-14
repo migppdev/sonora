@@ -1,6 +1,6 @@
 # Sonora
 
-Sonora is a bilingual ear training game for notes, chords and scales. Practice with piano, acoustic guitar or violin sounds and match pitches on your own instrument using a microphone. Switch between Spanish solfège and English letter names using the language link in the header.
+Sonora is an ear training game for notes, chords and scales. Practice with piano, acoustic guitar or violin sounds and match pitches on your own instrument using a microphone. Switch between Spanish solfège and English letter names using the language link in the header.
 
 ## Play
 
