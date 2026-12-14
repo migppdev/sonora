@@ -423,6 +423,7 @@ function guess(i) {
     return
   }
   answered = true
+  if (!chord && !readingMode && !liveMode && !scaleMode) void play()
   $('play').disabled = false
   $('action').textContent = t('Replay', 'Repetir')
   const root = target % 12
