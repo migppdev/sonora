@@ -17,11 +17,31 @@ for (const lang of ['en', 'es']) {
     this.dispatchEvent(new w.Event('close'))
   }
   w.eval(
-    ['language', 'pitch', 'game', 'mic']
+    ['language', 'pitch', 'pickers', 'game', 'mic']
       .map((f) => fs.readFileSync('dist/' + f + '.js', 'utf8'))
       .join('\n') +
       `
 assert.equal(names[9],english?'A':'La')
+for(const id of ['instrument','difficulty']){
+ const toggle=$(id).nextElementSibling
+ const list=toggle.nextElementSibling
+ assert.equal(toggle.querySelectorAll('svg').length,2)
+ toggle.click()
+ assert(!list.hidden)
+ assert.equal(list.querySelectorAll('button > svg:first-child').length,3)
+ document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}))
+ assert.equal(document.activeElement,list.lastElementChild)
+ document.activeElement.click()
+ assert(list.hidden)
+ assert.equal($(id).selectedIndex,2)
+ assert.equal(toggle.textContent,$(id).options[2].textContent)
+ toggle.click()
+ document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+ assert.equal(document.activeElement,toggle)
+ assert(list.hidden)
+ toggle.click()
+ list.children[id==='instrument'?0:1].click()
+}
 assert.equal(document.querySelector('header .row').children.length,3)
 assert.equal($('language').textContent,english?'Español':'English')
 assert.equal($('ear').textContent,english?'Guess the sound':'Adivina el sonido')
@@ -141,6 +161,7 @@ choose(0)
 assert(dialog.open)
 $('close').click()
 assert.equal(level,2)
+assert.equal($('difficulty').nextElementSibling.textContent,english?'Advanced':'Avanzado')
 assert.equal(total,70)
 choose(0)
 $('confirm').click()

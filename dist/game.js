@@ -184,11 +184,6 @@ $('volume').oninput = () => {
 }
 $('play').onclick = play
 $('instrument').onchange = () => {
-  $('icon').innerHTML = [
-    '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 5v15m8-15v15M6 4v9h3V4m5 0v9h3V4" fill="currentColor"/>',
-    '<path d="M14 9L21 2l1 2-7 7q2 4-2 5-2 7-8 4t-1-10q4 0 5-2t5 1Z"/><circle cx="10" cy="13" r="2"/>',
-    '<path d="M11 8l7-7 2 2-7 7q4 2 1 4-3-1-3 2 0 6-6 4t-1-8q3 1 3-2-2-4 4-2ZM5 17l8-8M15 22l7-12"/>',
-  ][$('instrument').selectedIndex]
   if (liveMode) {
     if (stream && !answered) play()
   } else if (heard) play()
@@ -422,10 +417,12 @@ $('difficulty').onchange = () => {
   const apply = () => {
     level = selected
     $('difficulty').selectedIndex = level
+    refreshDifficulty()
     start(chord)
   }
   if (round > 1 || answered || (liveMode && tries.length)) {
     $('difficulty').selectedIndex = level
+    refreshDifficulty()
     modal(
       t(
         '<h2>Change difficulty?</h2><p>This starts a new game.</p>',

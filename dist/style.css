@@ -89,7 +89,7 @@ main {
   padding-bottom: calc(60px + env(safe-area-inset-bottom));
 }
 .tabs,
-nav label,
+.picker-toggle,
 section,
 dialog,
 #quality button,
@@ -117,24 +117,6 @@ button.on,
 #confirm,
 #next {
   background: var(--sun);
-}
-nav label {
-  position: relative;
-}
-select {
-  appearance: none;
-  padding: 13px 48px;
-  min-width: 176px;
-  text-align: center;
-}
-nav label svg {
-  position: absolute;
-  left: 16px;
-}
-nav label svg:last-child {
-  left: auto;
-  right: 14px;
-  width: 17px;
 }
 section {
   margin: 24px 0 20px;
@@ -349,17 +331,6 @@ a {
   .tabs button {
     padding: 12px 11px;
     gap: 5px;
-  }
-  select {
-    min-width: 0;
-    padding: 12px 24px 12px 32px;
-  }
-  nav label svg {
-    left: 7px;
-    width: 18px;
-  }
-  nav label svg:last-child {
-    right: 5px;
   }
   section {
     padding: 22px 4% 26px;
@@ -709,21 +680,8 @@ a {
   #levels {
     margin: 0;
   }
-  #controls label {
+  #controls .picker {
     width: calc(50% - 6px);
-  }
-  #controls select {
-    width: 100%;
-    min-width: 0;
-    padding: 13px 22px 13px 28px;
-  }
-  #controls label svg {
-    left: 8px;
-    width: 16px;
-  }
-  #controls label svg:last-child {
-    left: auto;
-    right: 6px;
   }
 }
 .rulebar {
@@ -768,5 +726,220 @@ a {
     font-size: 14px;
     padding: 8px 10px;
     flex: 1 0 42%;
+  }
+}
+.picker {
+  position: relative;
+  width: 182px;
+}
+.picker-toggle,
+.picker-list button {
+  display: grid;
+  grid-template-columns: 22px 1fr 16px;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+}
+.picker svg {
+  display: block;
+  color: var(--ink);
+  width: 22px;
+  height: 22px;
+}
+.picker svg:last-child {
+  width: 16px;
+  height: 16px;
+}
+.picker-toggle[aria-expanded='true'] {
+  background: #fff5be;
+}
+.picker-toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.picker-list {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 100%;
+  min-width: 172px;
+  padding: 5px;
+  background: white;
+  border: var(--line);
+  border-radius: 15px;
+  box-shadow: 3px 4px var(--ink);
+  transform-origin: top;
+}
+#levels .picker-list {
+  right: auto;
+  left: 0;
+}
+.picker-list button {
+  border-radius: 9px;
+  padding: 0 7px;
+  min-height: 44px;
+  font-size: 15px;
+  gap: 7px;
+}
+.picker-list button[aria-checked='false'] svg:last-child {
+  visibility: hidden;
+}
+.picker-list button[aria-checked='true'] {
+  background: var(--sun);
+}
+.picker-list button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+@media (max-width: 680px) {
+  .picker-toggle {
+    font-size: 14px;
+    padding: 0 8px;
+    gap: 5px;
+    grid-template-columns: 20px 1fr 14px;
+  }
+  .picker-toggle svg:first-child {
+    width: 20px;
+  }
+  .picker-toggle svg:last-child {
+    width: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .picker-toggle {
+    font-size: 13px;
+    padding: 0 5px;
+    gap: 3px;
+    grid-template-columns: 18px 1fr 12px;
+  }
+  .picker-toggle svg:first-child {
+    width: 18px;
+  }
+}
+@media (hover: hover) {
+  #menu button:not([aria-current]):hover,
+  .tabs button:not(.on):hover,
+  .picker-toggle:hover,
+  .picker-list button[aria-checked='false']:hover,
+  #quality button:not(.on, .solution):enabled:hover {
+    background: #fff1ad;
+    filter: none;
+  }
+  #language:hover {
+    background: #ffed93;
+  }
+  #menu button:hover,
+  .picker-toggle:hover,
+  #help:hover,
+  #next:hover,
+  #play:enabled:hover {
+    translate: 0 -2px;
+  }
+  #menu button[aria-current]:hover {
+    box-shadow: 3px 4px var(--ink);
+  }
+}
+#language {
+  border-radius: 8px;
+  padding: 8px 6px;
+}
+#menu button:active,
+.picker-toggle:active,
+#help:active {
+  translate: 0 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  #language {
+    transition:
+      background-color 0.16s,
+      translate 0.16s,
+      box-shadow 0.16s,
+      filter 0.16s;
+  }
+  .picker-toggle svg:last-child {
+    transition: transform 0.18s ease-out;
+  }
+  .picker-list:not([hidden]),
+  dialog[open],
+  #result:not([hidden]) {
+    animation: appear 0.18s ease-out;
+  }
+  .hero:has(#wave.live) img {
+    transform-origin: 50% 90%;
+    animation: groove 0.58s ease-in-out 3;
+  }
+  .hero:has(#wave.live) #play {
+    animation: beat 0.58s ease-out 3;
+  }
+  #progress .current,
+  #keys .right,
+  #slots .hit,
+  #slots .miss {
+    animation: highlight 0.32s ease-out;
+  }
+  section:has(#result:not([hidden])) .score svg {
+    animation: star 0.42s ease-out;
+  }
+  #keys .wrong {
+    animation: shake 0.26s ease-in-out;
+  }
+  #menu [aria-current],
+  .tabs .on {
+    animation: appear 0.16s ease-out;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 -5px;
+  }
+}
+@keyframes groove {
+  25% {
+    transform: rotate(-3deg) translateY(-4px);
+  }
+  75% {
+    transform: rotate(2deg) translateY(-2px);
+  }
+}
+@keyframes beat {
+  50% {
+    box-shadow:
+      3px 4px var(--ink),
+      0 0 0 7px #ffda3838;
+  }
+}
+@keyframes highlight {
+  from {
+    filter: brightness(1.25);
+  }
+  50% {
+    filter: brightness(0.93);
+  }
+}
+@keyframes star {
+  45% {
+    transform: scale(1.35) rotate(15deg);
+  }
+}
+@keyframes shake {
+  25% {
+    translate: -2px 0;
+  }
+  75% {
+    translate: 2px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu button:hover,
+  .picker-toggle:hover,
+  #help:hover,
+  #next:hover,
+  #play:enabled:hover {
+    translate: none;
   }
 }
