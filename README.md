@@ -1,0 +1,37 @@
+# Sonora
+
+A bilingual ear training game for piano, acoustic guitar and violin. Switch between Spanish solfège and English letter names using the language link in the header.
+
+## Play
+
+- **Guess the sound** — Listen to a note or a major or minor chord. Pick the matching piano key and, for chords, the chord quality. Scores start at 100 per round. Each semitone of distance within the octave costs 15 points, and the wrong chord quality costs 30. The minimum score is zero.
+- **Play the note** — Connect a microphone, listen to the reference, then play one note in any octave. A correct answer earns 100, 70 or 40 points on successive attempts. After three misses, the game awards zero and advances automatically.
+- **Test mic** — Check the detected note and octave without affecting your score. Hold each note briefly and leave a short pause before repeating it.
+
+Each game lasts ten rounds. Replays are free.
+
+## Run locally
+
+Serve the static files from the repository root with Python 3.
+
+    python3 -m http.server 8000 --directory dist
+
+Open [Spanish](http://localhost:8000/) or [English](http://localhost:8000/?lang=en). No application build or server-side code is required. Deploy the contents of the dist directory over HTTPS for microphone access outside localhost.
+
+## Microphone and privacy
+
+Sonora uses the Web Audio API to estimate pitch on the device. It does not record or upload microphone audio. Input is ignored while the reference plays. The microphone disconnects when you leave the section or hide the tab. Use headphones and a quiet room for the best results. Background music, chords, very short notes and sustained overtones can affect recognition. Pitch detection assumes A4 = 440 Hz.
+
+## Tests
+
+Use Node.js 20 or newer. Run the following from the project root.
+
+    npm ci
+    npm test
+
+The tests use synthetic tones and a simulated DOM. Verify microphone permissions, sound output and input sensitivity on physical devices before a public release.
+
+## Credits
+
+- Instrument samples from [Tone.js Instruments by nbrosowsky](https://github.com/nbrosowsky/tonejs-instruments), distributed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The excerpts were trimmed, normalized and converted to mono MP3. Playback adjusts pitch to cover the full range.
+- [DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) is distributed under the [SIL Open Font License](dist/OFL.txt).

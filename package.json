@@ -1,0 +1,10 @@
+{
+  "name": "sonora-ear-training",
+  "private": true,
+  "scripts": {
+    "test": "node tests/pitch.cjs && node tests/game.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}
