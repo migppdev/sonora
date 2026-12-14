@@ -60,7 +60,8 @@ function changePage(toMic, toScales = false, toReading = false) {
     scaleMode = toScales
     readingMode = toReading
     document.body.classList.toggle('reading', readingMode)
-    $('readingLevels').hidden = $('staff').hidden = !readingMode
+    $('readingLevels').hidden = !readingMode
+    $('staff').toggleAttribute('hidden', !readingMode)
     document.body.classList.toggle('scaling', scaleMode)
     document.body.classList.toggle('performing', toMic)
     $('tabs').hidden = toMic || scaleMode || readingMode

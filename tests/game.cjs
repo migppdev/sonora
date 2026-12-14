@@ -8,6 +8,9 @@ for (const lang of ['en', 'es']) {
     pretendToBeVisual: true,
   })
   const w = dom.window
+  const style = w.document.createElement('style')
+  style.textContent = fs.readFileSync('dist/style.css', 'utf8')
+  w.document.head.append(style)
   w.assert = assert
   w.HTMLDialogElement.prototype.showModal = function () {
     this.open = true
@@ -250,7 +253,8 @@ assert(!scaleMode&&!liveMode)
 assert(!$('tabs').hidden)
 $('read').click()
 assert(readingMode)
-assert(!$('staff').hidden)
+assert(!$('staff').hasAttribute('hidden'))
+assert.notEqual(getComputedStyle($('staff')).display,'none')
 assert.equal($('read').getAttribute('aria-current'),'page')
 $('help').click()
 assert.equal(dialog.querySelector('h2').textContent,english?'Read the note':'Lee la nota')
@@ -263,6 +267,7 @@ for(const [bass,pitches] of [[false,[0,2,4,5,7,9,11,0,2,4,5,7,9]],[true,[4,5,7,9
 for(let difficulty=0;difficulty<4;difficulty++){
  readingButtons[difficulty].click()
  assert.equal(readingLevel,difficulty)
+ assert.notEqual(getComputedStyle($('staff')).display,'none')
  assert.equal(readingSet.filter(n=>n.bass).length,difficulty?5:0)
  assert.equal(readingSet.filter(n=>n.alter).length,difficulty>=2?6:0)
  assert.equal(readingSet.filter(n=>n.step<0||n.step>8).length,difficulty===3?6:0)
@@ -286,7 +291,8 @@ keys[(target+1)%12].click()
 assert.equal(total,85)
 $('ear').click()
 $('confirm').click()
-assert(!readingMode&&$('staff').hidden)
+assert(!readingMode&&$('staff').hasAttribute('hidden'))
+assert.equal(getComputedStyle($('staff')).display,'none')
 console.log('Passed',document.documentElement.lang)
 `,
   )
