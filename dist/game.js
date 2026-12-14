@@ -86,13 +86,48 @@ function load(file) {
       })
   return cache[file]
 }
+let referenceAudio
+function output(sounds) {
+  master.gain.value = $('volume').value / 100
+  voice = ctx.createGain()
+  voice.connect(master)
+  return scheduleSounds(sounds, ctx.currentTime + 0.015)
+}
+function replayAnswer() {
+  stop()
+  const id = version
+  const started = (sounds) => {
+    if (version !== id) return
+    const duration = output(sounds)
+    $('wave').className = 'live'
+    timer = setTimeout(() => ($('wave').className = ''), duration * 1000)
+  }
+  const failed = () => {
+    if (version === id)
+      $('hint').textContent += t(
+        ' · Audio unavailable',
+        ' · Audio no disponible',
+      )
+  }
+  try {
+    if (referenceAudio && ctx.state !== 'closed') {
+      if (ctx.state !== 'running') ctx.resume().catch(failed)
+      started(referenceAudio)
+    } else {
+      play()
+    }
+  } catch {
+    failed()
+  }
+}
 function limited() {
   if (scaleMode)
     return answered || plays >= 3 || playingScale || take.length > 0
   return !liveMode && level === 2 && !answered && plays >= 2
 }
 async function play() {
-  if (readingMode || limited()) return
+  if ((readingMode && !answered) || limited()) return
+  if (answered && referenceAudio && !chord && !liveMode) return replayAnswer()
   if (liveMode) {
     pauseInput()
     $('question').textContent = t('Play the note', 'Toca la nota')
@@ -102,13 +137,16 @@ async function play() {
   const id = version
   if (scaleMode) beginListening()
   try {
-    ctx ??= new AudioContext()
+    if (!ctx || ctx.state === 'closed') {
+      ctx = new AudioContext()
+      master = null
+    }
     if (!master) {
       master = ctx.createGain()
       master.connect(ctx.destination)
     }
     await ctx.resume()
-    const inst = $('instrument').value
+    const inst = readingMode ? 'piano' : $('instrument').value
     const tones = referenceTones()
     const [sounds, keyboard] = await Promise.all([
       Promise.all(tones.map((note) => sample(inst, note))),
@@ -119,11 +157,8 @@ async function play() {
         : null,
     ])
     if (version !== id) return
-    master.gain.value = $('volume').value / 100
-    voice = ctx.createGain()
-    voice.connect(master)
-    const now = ctx.currentTime + 0.015
-    const duration = scheduleSounds(sounds, now)
+    if (!scaleMode && !chord && !liveMode) referenceAudio = sounds
+    const duration = output(sounds)
     if (scaleMode) {
       pianoBank = keyboard
       plays++
@@ -176,6 +211,13 @@ async function play() {
         playingScale = false
         renderTake()
       }
+      if (answered) {
+        $('hint').textContent += t(
+          ' · Audio unavailable',
+          ' · Audio no disponible',
+        )
+        return
+      }
       if (liveMode) $('action').textContent = t('Retry', 'Reintentar')
       $('hint').textContent = t(
         'Playback failed. Please try again.',
@@ -189,6 +231,7 @@ $('volume').oninput = () => {
 }
 $('play').onclick = play
 $('instrument').onchange = () => {
+  referenceAudio = null
   if (liveMode) {
     if (stream && !answered) play()
   } else if (heard && !scaleMode) play()
@@ -260,6 +303,7 @@ function scheduleSounds(sounds, now) {
   return (sounds.length - 1) * step + length + 0.015
 }
 function referenceTones() {
+  if (readingMode) return [staffSemitones(readingNote)]
   if (scaleMode) return scales[quality][1].map((offset) => target + offset)
   return chord
     ? chordIntervals[quality].map((offset) => target + offset)
@@ -285,6 +329,8 @@ $('notation').onclick = () => {
   if (scaleMode) renderTake()
 }
 function prepare() {
+  referenceAudio = null
+  document.body.classList.remove('reading-answered')
   stop()
   heard = answered = false
   plays = 0
@@ -423,7 +469,8 @@ function guess(i) {
     return
   }
   answered = true
-  if (!chord && !readingMode && !liveMode && !scaleMode) void play()
+  if (readingMode) document.body.classList.add('reading-answered')
+  if (!chord && !liveMode && !scaleMode) replayAnswer()
   $('play').disabled = false
   $('action').textContent = t('Replay', 'Repetir')
   const root = target % 12

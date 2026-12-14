@@ -37,7 +37,7 @@ async function testFeedback() {
   window.played = played
   window.flush = () => new Promise((resolve) => setImmediate(resolve))
   const scripts = Array.from(window.document.scripts, (script) =>
-    fs.readFileSync('dist/' + script.getAttribute('src'), 'utf8'),
+    fs.readFileSync('dist/' + script.getAttribute('src').split('?')[0], 'utf8'),
   )
   try {
     await window.eval(
@@ -68,6 +68,18 @@ async function testFeedback() {
       keys[0].click()
       await flush()
       assert.equal(played.length,count)
+      readingMode=true
+      start(false)
+      readingNote={bass:true,step:0,alter:0}
+      target=7
+      await play()
+      assert.equal(played.length,count)
+      keys[2].click()
+      await flush()
+      assert.equal(played.length,count+1)
+      assert.equal(played.at(-1)[0],'pianoC4.mp3'); assert.equal(played.at(-1)[1],2**(-17/12))
+      assert.equal(staffSemitones({bass:false,step:2,alter:1}),8)
+      assert.equal(staffSemitones({bass:true,step:10,alter:0}),0)
     })()`,
     )
   } finally {

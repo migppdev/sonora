@@ -38,6 +38,11 @@ function readingHelp() {
   )
 }
 // A step is one diatonic position. Zero is E4 (treble) or G2 (bass).
+// Playback is relative to C4. The bass staff starts on G2.
+function staffSemitones({ bass, step, alter }) {
+  const degree = (bass ? -10 : 2) + step
+  return 12 * Math.floor(degree / 7) + naturals[((degree % 7) + 7) % 7] + alter
+}
 function staffPitch(bass, step, alter) {
   const degree = (step + (bass ? 4 : 2) + 7) % 7
   return (naturals[degree] + alter + 12) % 12

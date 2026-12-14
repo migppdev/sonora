@@ -1107,9 +1107,8 @@ a {
   }
 }
 .reading #controls .picker,
-.reading .player,
-.reading .hero img,
-.reading .bottom label {
+.reading:not(.reading-answered) .player,
+.reading .hero img {
   display: none;
 }
 .reading #readingLevels {
@@ -1208,5 +1207,17 @@ a {
   }
   #readingLevels button:nth-child(n + 3) {
     border-top: var(--line);
+  }
+}
+
+.reading-answered .player {
+  margin-top: 16px;
+}
+.reading-answered #wave {
+  display: none;
+}
+@media (max-width: 705px) {
+  .reading-answered .player {
+    justify-content: center;
   }
 }
