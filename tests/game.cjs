@@ -22,6 +22,14 @@ for (const lang of ['en', 'es']) {
       .join('\n') +
       `
 assert.equal(names[9],english?'A':'La')
+assert.equal(document.querySelector('header .row').children.length,3)
+assert.equal($('language').textContent,english?'Español':'English')
+assert.equal($('ear').textContent,english?'Guess the sound':'Adivina el sonido')
+assert(!$('help').closest('header'))
+$('help').click()
+assert(dialog.open)
+assert.equal(dialog.querySelector('h2').textContent,english?'How to play':'Cómo jugar')
+$('close').click()
 for(let mode of [true,false]){
  start(mode)
  guess(2);assert(!answered)
@@ -38,6 +46,10 @@ for(let mode of [true,false]){
 start(false)
 $('perform').click()
 assert(liveMode)
+$('help').click()
+assert(dialog.open)
+assert.equal(dialog.querySelector('h2').textContent,english?'Play the note':'Toca la nota')
+$('close').click()
 assert.equal($('action').textContent,english?'Connect mic':'Conectar micro')
 let frameCallback
 window.requestAnimationFrame=fn=>{frameCallback=fn;return 1}

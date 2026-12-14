@@ -46,3 +46,18 @@ if (english) {
       (el, i) => (el.textContent = ['Easy', 'Intermediate', 'Advanced'][i]),
     )
 }
+
+for (const [id, short] of [
+  ['ear', t('Guess', 'Adivina')],
+  ['perform', t('Play', 'Toca')],
+]) {
+  const button = document.getElementById(id)
+  const full = button.textContent.trim()
+  button.setAttribute('aria-label', full)
+  button.lastChild.textContent = short
+  const rest = document.createElement('span')
+  rest.textContent = full.slice(short.length)
+  button.append(rest)
+}
+const helpButton = document.getElementById('help')
+helpButton.setAttribute('aria-label', helpButton.textContent.trim())
