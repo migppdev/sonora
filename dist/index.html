@@ -1,16 +1,47 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sonora · Entrena tu oído</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head><body><header><div class="row"><strong><svg viewBox="0 0 40 40"><path d="M4 17v7m8-14v20m8-26v32m8-23v14m8-10v6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><span>Sonora</span></strong>
 <nav id="menu" aria-label="Secciones">
 <button id="ear" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 16v-5a9 9 0 0 1 18 0v5"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>Adivina el sonido</button>
 <button id="perform"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></svg>Toca la nota</button>
 <button id="scales"><svg viewBox="0 0 24 24"><path d="M2 19h6v-5h6V9h6V4h2"/><path d="M3 9l6-6M3 3h6v6"/></svg>Repite la escala</button>
 <button id="read"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 10h20M2 15h20M2 20h20M16 15V2" stroke-width="1.5"/><ellipse cx="12" cy="15" rx="4" ry="3" fill="currentColor"/></svg>Lee la nota</button>
+<button id="utilities"><svg viewBox="0 0 24 24"><path d="M4 3v8m0 5v5M12 3v3m0 5v10M20 3v10m0 5v3"/><circle cx="4" cy="13.5" r="2.5"/><circle cx="12" cy="8.5" r="2.5"/><circle cx="20" cy="15.5" r="2.5"/></svg>Utilidades</button>
 </nav><a id="language" href="?lang=en" lang="en">English</a></div></header>
 <button id="help" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14m0 3v.1"/></svg><span>Cómo jugar</span></button>
 <main>
+<div id="toolbox" hidden>
+<div class="tabs" id="toolTabs">
+<button id="metroTab" aria-controls="metroPanel"><svg viewBox="0 0 24 24"><path d="M4 21 9 3h6l5 18Z M6 16h12m-6 0 8-12m-5 4 4 2"/></svg><span>Metrónomo</span></button>
+<button id="tuneTab" aria-controls="tunePanel"><svg viewBox="0 0 24 24"><path d="M7 2v9a5 5 0 0 0 10 0V2M12 16v6M5 5h4m6 0h4"/></svg><span>Afinador</span></button>
+</div>
+<section id="metroPanel" class="tool-panel">
+<div class="tempo-head"><h1 id="metroTitle">Metrónomo</h1><div id="beatLights" aria-hidden="true"></div></div>
+<div class="tempo-value"><button id="slower" aria-label="Bajar tempo">−</button><div><output id="tempoNumber">100</output><b>BPM</b></div><button id="faster" aria-label="Subir tempo">+</button></div>
+<input id="tempo" type="range" min="30" max="240" value="100" aria-label="Tempo">
+<div class="tool-row"><b id="timeLabel">Compás</b><div id="signatures" role="group" aria-labelledby="timeLabel"><button>2/4</button><button>3/4</button><button>4/4</button><button>6/8</button></div></div>
+<div class="tool-row"><label><input id="accent" type="checkbox" checked><span id="accentLabel">Acentuar el primer pulso</span></label><label><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><input id="clickVolume" type="range" value="65" aria-label="Volumen"></label></div>
+<div class="tool-actions"><button class="tool-primary" id="startBeat">Iniciar</button><button id="tapBeat">Marcar tempo</button></div>
+<small id="beatMessage" role="status"></small>
+</section>
+<section class="tool-panel" id="tunePanel" hidden>
+<h1 id="tuneTitle">Guitarra acústica</h1>
+<p id="tuneIntro">Afinación estándar · La4 = 440 Hz</p>
+<div id="gauge">
+<svg viewBox="0 0 340 145" aria-hidden="true"><path d="M25 122a161 161 0 0 1 290 0" stroke="#deded6" stroke-width="12"/><path d="M153 32a161 161 0 0 1 34 0" stroke="#52c681" stroke-width="12"/><g id="ticks"></g><path id="needle" d="M170 112V20" stroke-width="4"/></svg>
+<div class="meter-ends"><span>♭</span><span>♯</span></div>
+<output id="stringNote">—</output>
+</div>
+<b id="tuneStatus" role="status"></b>
+<div id="pitchInfo"></div>
+<div id="strings" role="group" aria-label="Cuerdas"></div>
+<button class="tool-primary" id="tuneMic">Conectar micro</button>
+<small id="tunePrivacy">El audio se analiza en tu dispositivo y no se guarda.</small>
+</section>
+</div>
+<div id="games">
 <nav class="row" id="controls">
 <div id="micStatus" hidden><span id="led"></span><span id="connection">Sin conectar</span><button id="detach" hidden>Desconectar</button></div>
 <div class="tabs" id="tabs"><button class="on" id="notes"><svg viewBox="0 0 24 24"><path d="M14 17V3q2 4 6 5"/><ellipse cx="10" cy="17" rx="4" ry="3" fill="currentColor"/></svg>Notas</button><button id="chords"><svg viewBox="0 0 24 24"><path d="M8 18V5l13-2v13M8 9l13-2"/><g fill="currentColor"><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></g></svg>Acordes</button></div>
@@ -38,6 +69,6 @@
 <div id="result" hidden><button id="next">Siguiente ronda</button></div>
 </section>
 <div class="row bottom"><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reiniciar</button><label><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><input type="range" min="0" max="100" value="70" id="volume" aria-label="Volumen"></label></div>
-</main>
+</div></main>
 <dialog><button id="close" aria-label="Cerrar">×</button><div id="content"></div><button id="confirm">Entendido</button></dialog>
-<script src="language.js"></script><script src="pitch.js"></script><script src="pickers.js"></script><script src="repeat.js"></script><script src="glyphs.js"></script><script src="reading.js?v=14"></script><script src="game.js?v=14"></script><script src="mic.js"></script></body></html>
+<script src="language.js?v=15"></script><script src="pitch.js?v=15"></script><script src="pickers.js"></script><script src="repeat.js"></script><script src="glyphs.js"></script><script src="reading.js?v=14"></script><script src="game.js?v=14"></script><script src="mic.js?v=15"></script><script src="utilities.js"></script></body></html>

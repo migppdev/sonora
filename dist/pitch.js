@@ -30,7 +30,7 @@ function measure(frame, rate) {
     c = d[best + 1]
   const period = best + (0.5 * (a - c)) / (a + c - 2 * b || 1)
   const midi = 69 + 12 * Math.log2(hz / period / 440)
-  return { level, note: Math.round(midi) }
+  return { level, note: Math.round(midi), frequency: hz / period }
 }
 // Require stable pitch. A rest or a fresh attack re-arms a repeated note.
 class Tracker {

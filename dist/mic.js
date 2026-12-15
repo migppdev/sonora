@@ -50,12 +50,25 @@ function disconnect() {
       'Conecta el micrófono para escuchar la nota.',
     )
 }
-function changePage(toMic, toScales = false, toReading = false) {
-  if (toMic === liveMode && toScales === scaleMode && toReading === readingMode)
+function changePage(
+  toMic,
+  toScales = false,
+  toReading = false,
+  toolsPage = false,
+) {
+  if (toolsPage && !$('toolbox').hidden) return
+  if (
+    !toolsPage &&
+    $('toolbox').hidden &&
+    toMic === liveMode &&
+    toScales === scaleMode &&
+    toReading === readingMode
+  )
     return
   const change = () => {
     clearTimeout(advance)
     disconnect()
+    setUtilities(toolsPage)
     liveMode = toMic
     scaleMode = toScales
     readingMode = toReading
@@ -72,7 +85,15 @@ function changePage(toMic, toScales = false, toReading = false) {
     $('scales').removeAttribute('aria-current')
     $('read').removeAttribute('aria-current')
     $(
-      readingMode ? 'read' : toMic ? 'perform' : scaleMode ? 'scales' : 'ear',
+      toolsPage
+        ? 'utilities'
+        : readingMode
+          ? 'read'
+          : toMic
+            ? 'perform'
+            : scaleMode
+              ? 'scales'
+              : 'ear',
     ).setAttribute('aria-current', 'page')
     tries = []
     start(false)
@@ -88,6 +109,7 @@ function changePage(toMic, toScales = false, toReading = false) {
     )
   else change()
 }
+$('utilities').onclick = () => changePage(false, false, false, true)
 $('perform').onclick = () => changePage(true)
 $('ear').onclick = () => changePage(false)
 $('read').onclick = () => changePage(false, false, true)
@@ -100,25 +122,27 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && liveMode) disconnect()
 })
 $('help').onclick = () =>
-  readingMode
-    ? readingHelp()
-    : scaleMode
-      ? modal(
-          t(
-            '<h2>Repeat the scale</h2><p>Listen up to three times per round. Play all eight notes in order on the piano. Go back to the left when you reach the end of the keyboard. The octave changes automatically.</p><p>Each full sequence or aborted attempt uses one of five tries. You can listen again between attempts. Timing does not affect your score.</p><p>Earn 100, 80, 60, 40 or 20 points for a correct sequence. After five misses you get zero and see the answer.</p>',
-            '<h2>Repite la escala</h2><p>Escucha hasta tres veces por ronda. Toca las ocho notas en orden en el piano. Al llegar al extremo derecho, continúa por la izquierda. La octava cambia automáticamente.</p><p>Tienes cinco intentos. Completar la secuencia o abortarla consume uno. Puedes volver a escuchar entre intentos. El ritmo no afecta a la puntuación.</p><p>Ganas 100, 80, 60, 40 o 20 puntos según cuándo aciertes. Tras cinco fallos verás la solución y sumarás cero puntos.</p>',
-          ),
-          t('Got it', 'Entendido'),
-        )
-      : liveMode
+  !$('toolbox').hidden
+    ? toolHelp()
+    : readingMode
+      ? readingHelp()
+      : scaleMode
         ? modal(
             t(
-              '<h2>Play the note</h2><p>Connect your microphone and listen to the reference note. When you see <b>Your turn</b>, play the same note. Advanced requires the exact octave.</p><p>Play one note at a time. Pause briefly before repeating a note. Replays are free.</p><p>Earn <b>100, 70 or 40 points</b> on your first, second or third try. Three misses score zero and the game moves on automatically.</p><p>Use headphones in a quiet room. Leaving this section disconnects your microphone.</p>',
-              '<h2>Toca la nota</h2><p>Conecta el micrófono y escucha la nota del instrumento elegido. Cuando veas <b>Tu turno</b>, toca la misma nota. En avanzado debe coincidir también la octava.</p><p>Toca una sola nota cada vez. Si la repites, deja un breve silencio entre intentos. Puedes volver a escuchar el ejemplo gratis.</p><p>Ganas <b>100, 70 o 40 puntos</b> según cuándo aciertes. Al tercer fallo, la ronda vale 0 y el juego avanza solo.</p><p>Usa auriculares y busca un lugar tranquilo. El micrófono se desconecta al salir de esta sección.</p>',
+              '<h2>Repeat the scale</h2><p>Listen up to three times per round. Play all eight notes in order on the piano. Go back to the left when you reach the end of the keyboard. The octave changes automatically.</p><p>Each full sequence or aborted attempt uses one of five tries. You can listen again between attempts. Timing does not affect your score.</p><p>Earn 100, 80, 60, 40 or 20 points for a correct sequence. After five misses you get zero and see the answer.</p>',
+              '<h2>Repite la escala</h2><p>Escucha hasta tres veces por ronda. Toca las ocho notas en orden en el piano. Al llegar al extremo derecho, continúa por la izquierda. La octava cambia automáticamente.</p><p>Tienes cinco intentos. Completar la secuencia o abortarla consume uno. Puedes volver a escuchar entre intentos. El ritmo no afecta a la puntuación.</p><p>Ganas 100, 80, 60, 40 o 20 puntos según cuándo aciertes. Tras cinco fallos verás la solución y sumarás cero puntos.</p>',
             ),
             t('Got it', 'Entendido'),
           )
-        : originalHelp()
+        : liveMode
+          ? modal(
+              t(
+                '<h2>Play the note</h2><p>Connect your microphone and listen to the reference note. When you see <b>Your turn</b>, play the same note. Advanced requires the exact octave.</p><p>Play one note at a time. Pause briefly before repeating a note. Replays are free.</p><p>Earn <b>100, 70 or 40 points</b> on your first, second or third try. Three misses score zero and the game moves on automatically.</p><p>Use headphones in a quiet room. Leaving this section disconnects your microphone.</p>',
+                '<h2>Toca la nota</h2><p>Conecta el micrófono y escucha la nota del instrumento elegido. Cuando veas <b>Tu turno</b>, toca la misma nota. En avanzado debe coincidir también la octava.</p><p>Toca una sola nota cada vez. Si la repites, deja un breve silencio entre intentos. Puedes volver a escuchar el ejemplo gratis.</p><p>Ganas <b>100, 70 o 40 puntos</b> según cuándo aciertes. Al tercer fallo, la ronda vale 0 y el juego avanza solo.</p><p>Usa auriculares y busca un lugar tranquilo. El micrófono se desconecta al salir de esta sección.</p>',
+              ),
+              t('Got it', 'Entendido'),
+            )
+          : originalHelp()
 function matches(note) {
   return level === 2 ? note === 60 + target : note % 12 === target
 }

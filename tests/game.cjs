@@ -20,7 +20,7 @@ for (const lang of ['en', 'es']) {
     this.dispatchEvent(new w.Event('close'))
   }
   w.eval(
-    ['language', 'pitch', 'pickers', 'repeat', 'glyphs', 'reading', 'game', 'mic']
+    ['language', 'pitch', 'pickers', 'repeat', 'glyphs', 'reading', 'game', 'mic', 'utilities']
       .map((f) => fs.readFileSync('dist/' + f + '.js', 'utf8'))
       .join('\n') +
       `

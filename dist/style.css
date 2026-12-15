@@ -1221,3 +1221,308 @@ a {
     justify-content: center;
   }
 }
+/* Keep all five destinations in a single header. */
+@media (max-width: 1380px) {
+  #menu button span {
+    display: none;
+  }
+  #menu button::after {
+    content: attr(data-short);
+  }
+}
+@media (min-width: 851px) and (max-width: 1000px) {
+  #menu button {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  header .row {
+    column-gap: 20px;
+  }
+}
+@media (max-width: 800px) {
+  #menu svg {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  header strong span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #menu button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 480px) {
+  header .row {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 8px 4% 12px;
+  }
+  header strong span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  #menu {
+    order: 3;
+    grid-column: 1/-1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  #menu button {
+    padding: 9px 4px;
+    font-size: clamp(12px, 3.55vw, 15px);
+  }
+}
+#toolbox {
+  max-width: 690px;
+  margin: auto;
+}
+#toolTabs button {
+  flex: 1;
+}
+.tool-panel {
+  text-align: center;
+}
+.tool-panel h1 {
+  font-size: clamp(28px, 4vw, 36px);
+}
+.tempo-head,
+.tempo-value,
+.tool-row,
+.tool-actions,
+#beatLights,
+#strings,
+#signatures {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.tempo-head,
+.tool-row {
+  justify-content: space-between;
+}
+#beatLights {
+  gap: 7px;
+}
+#beatLights i {
+  width: 18px;
+  height: 18px;
+  background: #f2f1e9;
+  border: 2px solid;
+  border-radius: 50%;
+}
+#beatLights i.lit {
+  background: var(--sun);
+  box-shadow: 0 0 0 3px #ffda3855;
+}
+.tempo-value {
+  gap: clamp(14px, 5vw, 46px);
+  margin: 28px 0 18px;
+}
+.tempo-value div {
+  display: grid;
+  min-width: 3.4em;
+  font-size: clamp(44px, 9vw, 70px);
+}
+#tempoNumber {
+  letter-spacing: -0.06em;
+  line-height: 1;
+  font-size: 1.28em;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.tempo-value b {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  margin-top: 6px;
+}
+.tool-panel button {
+  border: var(--line);
+  border-radius: 11px;
+  padding: 10px 16px;
+  box-shadow: 2px 3px var(--ink);
+  font-weight: 750;
+}
+.tool-panel button:active {
+  translate: 2px 2px;
+  box-shadow: none;
+}
+.tempo-value button {
+  width: 50px;
+  height: 50px;
+  font-size: 28px;
+  border-radius: 50%;
+}
+.tool-panel .tool-primary {
+  background: var(--sun);
+  min-width: 142px;
+}
+#tempo {
+  width: 100%;
+  accent-color: var(--ink);
+  margin: 10px 0 25px;
+}
+.tool-row {
+  padding: 18px 0;
+  border-top: 1px solid #deded6;
+  flex-wrap: wrap;
+}
+.tool-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+.tool-row label {
+  gap: 6px;
+}
+.tool-actions {
+  margin-top: 12px;
+}
+.tool-actions button,
+#tuneMic {
+  min-height: 50px;
+}
+#signatures {
+  gap: 8px;
+}
+#signatures button {
+  padding: 7px 12px;
+}
+.tool-panel button:not(.on, .tool-primary):hover {
+  background: #fff5be;
+}
+.tool-panel > small {
+  display: block;
+  color: #575752;
+  font-size: 14px;
+  margin-top: 16px;
+}
+#beatMessage:empty {
+  display: none;
+}
+#tuneIntro {
+  font-size: 16px;
+  margin: 6px 0 0;
+}
+#gauge {
+  position: relative;
+  max-width: 385px;
+  margin: 0 auto 5px;
+}
+#gauge svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#needle {
+  transform-origin: 170px 192px;
+  stroke: #e45d37;
+  transition: transform 0.12s;
+}
+#stringNote {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(38px, 8vw, 60px);
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  background: white;
+  border-radius: 45%;
+  padding: 0 18px;
+}
+.meter-ends {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 26px;
+  font-weight: 800;
+}
+#tuneStatus {
+  font-size: 19px;
+}
+.in-tune #tuneStatus {
+  color: #147547;
+}
+.in-tune #needle {
+  stroke: #198f50;
+}
+#pitchInfo {
+  color: #575752;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 22px;
+}
+#strings {
+  gap: 8px;
+  margin-bottom: 28px;
+}
+#strings button {
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  min-height: 60px;
+  padding: 4px 0;
+}
+#strings small {
+  font-size: 13px;
+  font-weight: 500;
+}
+#strings button.detected {
+  background: #ffef9d;
+}
+.in-tune #strings button.detected {
+  background: #acf0c3;
+}
+#tuneMic {
+  margin: auto;
+}
+@media (max-width: 570px) {
+  .tool-row {
+    justify-content: center;
+  }
+  .tempo-head {
+    flex-direction: column;
+    gap: 18px;
+  }
+  #toolTabs button {
+    padding: 12px 4px;
+  }
+  #strings {
+    gap: 4px;
+    font-size: 14px;
+  }
+  #strings button {
+    min-height: 51px;
+    border-radius: 8px;
+  }
+  .tool-actions button {
+    min-width: 0;
+    flex: 1;
+    padding: 8px;
+  }
+  .tempo-value button {
+    width: 42px;
+    height: 42px;
+  }
+  #signatures button {
+    padding: 7px 10px;
+  }
+  #strings button:first-child {
+    flex: 1.32;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #needle {
+    transition: none;
+  }
+}
