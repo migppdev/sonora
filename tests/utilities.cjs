@@ -7,7 +7,6 @@ async function run(lang) {
     runScripts: 'outside-only',
     pretendToBeVisual: true,
   })
-  const clicks = []
   let ended = 0
   const track = {
     stop() {
@@ -25,24 +24,23 @@ async function run(lang) {
     sampleRate = 48000
     async resume() {}
     createGain() {
+      return { gain: {}, connect() {}, disconnect() {} }
+    }
+    createBuffer(channels, length, rate) {
+      const samples = new Float32Array(length)
+      return { duration: length / rate, getChannelData: () => samples }
+    }
+    createBufferSource() {
       return {
-        gain: {
-          setValueAtTime() {},
-          linearRampToValueAtTime() {},
-          exponentialRampToValueAtTime() {},
-        },
+        playbackRate: {},
         connect() {},
         disconnect() {},
-      }
-    }
-    createOscillator() {
-      return {
-        frequency: {},
-        connect() {},
-        start(at) {
-          clicks.push([at, this.frequency.value])
+        start(at, offset) {
+          this.offset = offset
         },
-        stop() {},
+        stop() {
+          this.stopped = true
+        },
       }
     }
     createMediaStreamSource() {
@@ -62,7 +60,6 @@ async function run(lang) {
     return 5
   }
   w.assert = assert
-  w.clicks = clicks
   const scripts = [...w.document.scripts].map((script) =>
     fs.readFileSync('dist/' + script.getAttribute('src').split('?')[0], 'utf8'),
   )
@@ -82,15 +79,43 @@ async function run(lang) {
  assert.equal(beats,parseInt(button.textContent))
  }
  await startBeat()
- for(let i=1;i<=6;i++){
- ctx.currentTime=i*.5
- scheduleBeats()
+ const initial=beatSource
+ assert(initial.loop)
+ assert.equal(initial.buffer.duration,3)
+ assert.equal(clickBus.gain.value,.85)
+ const samples=initial.buffer.getChannelData(0)
+ for(let i=0;i<6;i++){
+ const hz=i===0?1450:i===3?1100:810
+ const click=samples.subarray(i*24000,(i+1)*24000)
+ assert(Math.max(...click)>.9)
+ assert(Math.abs(click[120]-.92*Math.sin(2*Math.PI*hz*120/48000))<.00001)
+ assert(click.subarray(3600).every(v=>v===0))
  }
- assert.equal(clicks.length,7)
- for(let i=0;i<7;i++){
- assert.equal(clicks[i][0],.04+i*.5)
- assert.equal(clicks[i][1],i%6===0?1450:i===3?1100:810)
+ function hideTab(hidden){
+ Object.defineProperty(document,'hidden',{value:hidden,configurable:true})
+ document.dispatchEvent(new Event('visibilitychange'))
  }
+ hideTab(true)
+ ctx.currentTime=61.25
+ hideTab(false)
+ window.lastFrame()
+ assert(!initial.stopped)
+ assert($('beatLights').children[2].classList.contains('lit'))
+ $('clickVolume').value=0
+ $('clickVolume').oninput()
+ assert.equal(clickBus.gain.value,0)
+ setTempo(60)
+ assert(initial.stopped)
+ assert.equal(beatSource.offset,2.5)
+ $('accent').click()
+ const plain=beatSource.buffer.getChannelData(0)
+ assert.deepEqual(plain.slice(0,3600),plain.slice(48000,51600))
+ selectMeter(3)
+ assert.equal(beatSource.buffer.duration,3)
+ const last=beatSource
+ $('startBeat').click()
+ assert(last.stopped&&!clickBus)
+ await startBeat()
  $('tuneTab').click()
  assert(!clickBus)
  for(const rate of [44100,48000,96000]){
@@ -112,6 +137,8 @@ async function run(lang) {
  displayTuning(325)
  assert.equal($('stringNote').textContent,english?'E4':'Mi4')
  assert($('tuneStatus').textContent.includes(english?'low':'Grave'))
+ hideTab(true)
+ assert(!tuneStream)
  $('ear').click()
  assert(!tuneStream&&$('toolbox').hidden&&!$('games').hidden)
  assert.equal($('ear').getAttribute('aria-current'),'page')

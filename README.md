@@ -17,7 +17,7 @@ Each game lasts ten rounds. Changing difficulty starts a new game.
 - **Metronome** — Set 30–240 BPM with the slider, single-step controls or tap tempo. Choose 2/4, 3/4, 4/4 or 6/8. In 6/8 the click follows eighth notes, with an optional secondary accent on the fourth click.
 - **Acoustic guitar tuner** — Pluck a single open string. Auto mode follows the nearest of E2, A2, D3, G3, B3 and E4. Select a string manually when tuning from farther away. The meter shows frequency and cents relative to standard tuning at A4 = 440 Hz. Green means within five cents.
 
-Switching tools or hiding the tab stops playback and releases the microphone.
+The metronome keeps playing in other browser tabs unless the browser or device suspends audio. Switching tools stops playback. The microphone disconnects when you switch tools or hide the tab.
 
 ## Difficulty
 

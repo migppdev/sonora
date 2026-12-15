@@ -61,22 +61,25 @@ function stopTools() {
 }
 window.addEventListener('pagehide', stopTools)
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopTools()
+  if (document.hidden) stopTuner()
+  else if (clickBus && ctx.state !== 'running')
+    ctx.resume().catch(() => stopBeat())
 })
 
 // Schedule against the audio clock. Animation frames only update the beat lights.
 let beats = 4,
-  tickIndex = 0,
-  nextTick = 0,
-  beatTimer,
+  beatSource,
+  barStart,
+  beatDuration,
+  litBeat,
   beatFrame,
   clickBus,
   beatSession = 0,
-  pendingLights = [],
   taps = []
 function setTempo(value) {
   $('tempo').value = Math.max(30, Math.min(240, Math.round(value)))
   $('tempoNumber').textContent = $('tempo').value
+  if (clickBus && beatDuration !== 60 / +$('tempo').value) loopBar()
 }
 $('tempo').oninput = () => setTempo(+$('tempo').value)
 $('slower').onclick = () => setTempo(+$('tempo').value - 1)
@@ -92,7 +95,7 @@ function tapTempo(now) {
 $('tapBeat').onclick = () => tapTempo(performance.now())
 function selectMeter(value) {
   beats = value
-  tickIndex = 0
+  if (clickBus) loopBar()
   $('beatLights').replaceChildren(
     ...Array.from({ length: beats }, () => document.createElement('i')),
   )
@@ -107,36 +110,55 @@ for (const button of $('signatures').children)
 $('clickVolume').oninput = () => {
   if (clickBus) clickBus.gain.value = +$('clickVolume').value / 100
 }
-function scheduleBeats() {
-  if (!clickBus) return
-  const now = ctx.currentTime
-  if (nextTick < now) nextTick = now + 0.015
-  while (nextTick < now + 0.1) {
-    const oscillator = ctx.createOscillator(),
-      envelope = ctx.createGain()
-    const accented = $('accent').checked
-    oscillator.frequency.value =
-      accented && tickIndex === 0
+$('accent').onchange = () => {
+  if (clickBus) loopBar()
+}
+
+// Let Web Audio repeat a whole bar even when background timers are throttled.
+function loopBar() {
+  const period = 60 / +$('tempo').value
+  const rate = ctx.sampleRate
+  const buffer = ctx.createBuffer(1, Math.round(beats * period * rate), rate)
+  const samples = buffer.getChannelData(0)
+  const accented = $('accent').checked
+  for (let i = 0; i < beats; i++) {
+    const hz =
+      accented && i === 0
         ? 1450
-        : accented && beats === 6 && tickIndex === 3
+        : accented && beats === 6 && i === 3
           ? 1100
           : 810
-    envelope.gain.setValueAtTime(0, nextTick)
-    envelope.gain.linearRampToValueAtTime(0.42, nextTick + 0.002)
-    envelope.gain.exponentialRampToValueAtTime(0.0001, nextTick + 0.055)
-    oscillator.connect(envelope)
-    envelope.connect(clickBus)
-    oscillator.start(nextTick)
-    oscillator.stop(nextTick + 0.06)
-    pendingLights.push([nextTick, tickIndex])
-    tickIndex = (tickIndex + 1) % beats
-    nextTick += 60 / Number($('tempo').value)
+    const start = Math.round(i * period * rate)
+    for (let j = 0; j < rate * 0.075; j++) {
+      const time = j / rate
+      const envelope =
+        Math.min(1, time / 0.002) * Math.exp(-120 * Math.max(0, time - 0.006))
+      samples[start + j] = 0.92 * envelope * Math.sin(2 * Math.PI * hz * time)
+    }
   }
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.loop = true
+  source.playbackRate.value = buffer.duration / (beats * period)
+  source.connect(clickBus)
+
+  // Preserve the position within the beat when adjusting live controls.
+  const now = ctx.currentTime
+  const position = beatSource ? ((now - barStart) / beatDuration) % beats : 0
+  beatSource?.stop()
+  beatSource?.disconnect()
+  barStart = now - position * period
+  beatDuration = period
+  litBeat = -1
+  source.start(now, (position * buffer.duration) / beats)
+  beatSource = source
 }
 function lightBeat() {
-  if (!clickBus) return
-  while (pendingLights.length && pendingLights[0][0] <= ctx.currentTime) {
-    const [, current] = pendingLights.shift()
+  if (!beatSource) return
+  const current =
+    Math.floor((ctx.currentTime - barStart) / beatDuration) % beats
+  if (litBeat !== current) {
+    litBeat = current
     Array.from($('beatLights').children).forEach((el, i) =>
       el.classList.toggle('lit', i === current),
     )
@@ -145,11 +167,12 @@ function lightBeat() {
 }
 function stopBeat() {
   beatSession++
-  clearInterval(beatTimer)
+  beatSource?.stop()
+  beatSource?.disconnect()
+  beatSource = null
   cancelAnimationFrame(beatFrame)
   clickBus?.disconnect()
   clickBus = null
-  pendingLights = []
   taps = []
   $('beatMessage').textContent = ''
   $('startBeat').textContent = t('Start', 'Iniciar')
@@ -166,10 +189,7 @@ async function startBeat() {
     clickBus = ctx.createGain()
     clickBus.connect(ctx.destination)
     $('clickVolume').oninput()
-    tickIndex = 0
-    nextTick = ctx.currentTime + 0.04
-    scheduleBeats()
-    beatTimer = setInterval(scheduleBeats, 25)
+    loopBar()
     lightBeat()
     $('startBeat').textContent = t('Stop', 'Detener')
     $('startBeat').disabled = false
